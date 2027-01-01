@@ -336,16 +336,18 @@ class Site(unittest.TestCase):
     def test_every_result_is_in_the_list_with_its_page_and_files(self):
         files = self.build(("2030-01-01-a", list(everything("plex")), {}), ("2030-02-01-b", [*everything("plex"), *everything("emby", 2.0)], {"note": "Slow disk"}))
         said = self.data(files)
-        self.assertEqual([result["page"] for result in said["results"]], ["results/2030-02-01-b/index.html", "results/2030-01-01-a/index.html"])
+        self.assertEqual([result["page"] for result in said["results"]], ["results/2030-02-01-b/", "results/2030-01-01-a/"])
         self.assertEqual(said["results"][0]["note"], "Slow disk")
         for result in said["results"]:
-            page, folder = files[result["page"]], os.path.dirname(result["page"])
-            self.assertIn("../../index.html#results", page)
+            page, folder = files[result["page"] + "index.html"], os.path.dirname(result["page"])
+            self.assertIn("../../#results", page)
             for name in site.FILES:
                 self.assertIn(f"href='{name}'", page)
                 self.assertIn(f"{folder}/{name}", files)
             self.assertLessEqual(set(result["figures"]), {one["name"] for one in said["measures"]})
             self.assertIn("scan.done", result["figures"])
+            self.assertNotRegex(page, r"href=.[^'\">]*index\.html")
+        self.assertNotRegex(files["index.html"], r"href=.[^'\">]*index\.html")
         self.assertNotIn("{{", files["index.html"])
 
     def test_it_is_a_site_without_results_too(self):

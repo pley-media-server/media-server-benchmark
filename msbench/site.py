@@ -25,6 +25,12 @@ FILES = {"results.csv": "CSV", "summary.json": "JSON", "results.jsonl": "Raw dat
 NUMBERS = ("width", "height", "channels", "kbps", "count", "want", "looked_at", "unread", "streams", "others", "beside", "disk")
 MARK = ".made-by-bench"
 """A file that says that a folder is a site of ours, which can be made anew."""
+ADDRESS = """<script>
+if(location.protocol==='file:')for(const kind of ['click','auxclick'])addEventListener(kind,event=>{
+const link=event.target.closest('a[href]');if(link&&link.protocol==='file:'&&link.pathname.endsWith('/'))link.pathname+='index.html'},true);
+else if(location.pathname.endsWith('/index.html'))history.replaceState(null,'',location.pathname.slice(0,-10)+location.search+location.hash)
+</script>"""
+"""Links name folders, so that no address ends in index.html. Opened from a disk, a page has to name the file."""
 
 
 def build(target, results=RESULTS, url="", repository="", branch=""):
@@ -44,7 +50,7 @@ def build(target, results=RESULTS, url="", repository="", branch=""):
         content = file.read()
     shutil.copy(f"{os.path.dirname(HERE)}/docs/images/social.png", f"{target}/social.png")
     for name, value in {
-        "light": palette(0), "dark": palette(1), "icon": ICON, "logo": LOGO, "social": social(url),
+        "address": ADDRESS, "light": palette(0), "dark": palette(1), "icon": ICON, "logo": LOGO, "social": social(url),
         "repository": text(f"https://github.com/{repository}"), "branch": text(branch), "folder": text(repository.split("/")[-1]),
         "data": json.dumps({"results": said, "measures": measures}, ensure_ascii=False).replace("<", "\\u003c"),
     }.items():
@@ -73,14 +79,14 @@ def entry(name, folder, target, url):
     os.remove(report.write(target))
     said, facts = results.environment, results.facts()
     title = f"{', '.join(results.servers.values())} on {said['processor']}"
-    made = page(results, "../../index.html", FILES.items()).replace("</title>", "</title>" + (
+    made = page(results, "../../", FILES.items()).replace("</title>", "</title>" + ADDRESS + (
         f'<meta property="og:title" content="{text(title)}"><meta property="og:description" content="Media Server Benchmark, {text(said["date"])}">'
         + social(url).replace(f'{text(url)}/">', f'{text(url)}/results/{name}/">') if url else ""), 1)
     with open(f"{target}/index.html", "w") as file:
         file.write(made)
     limits = said["config"]["limits"]
     return {
-        "page": f"results/{name}/index.html", "date": said["date"], "computer": said["processor"], "system": said["host"],
+        "page": f"results/{name}/", "date": said["date"], "computer": said["processor"], "system": said["host"],
         "cores": limits["cpus"], "memory": size(limits["memory"]), "library": facts["Library"].replace(" made", ""),
         "rounds": said["config"]["rounds"], "tests": described(results.tests()), "note": said.get("note", ""),
         "servers": [{"key": key, "name": server, "kind": said["servers"][key]["name"], "type": said["servers"][key]["type"],
