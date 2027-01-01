@@ -171,7 +171,7 @@ class Run:
             "config": without_folders(self.config),
             "servers": {entry.key: {
                 "name": entry.name, "type": entry.type.kind, "image": entry.image,
-                "digest": digest(entry.image), "notes": entry.type.notes,
+                "digest": digest(entry.image), "notes": entry.type.notes, "remarks": entry.type.remarks,
                 **({"emulated": True} if entry.key in self.emulated else {}), **({"own": True} if entry.type.own else {}),
             } for entry in self.entries},
         }

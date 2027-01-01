@@ -6,11 +6,17 @@ from . import charts
 from .config import DEFAULTS
 from .measures import PLAY_NAMES, SECTIONS, measure
 from .method import RULES, TESTS
+from .page import listed
 from .results import figure, size
 
 
 USED = ("idle.memory", "scan.memory", "memory.transcode.1", "idle.cpu", "scan.cpu", "cost.transcode.1", "disk.data", "scan.written")
 """The resources that have a chart."""
+
+
+def starred(mark):
+    """Markdown takes a star for the start of slanted words."""
+    return mark.replace("*", "\\*")
 
 
 def cell(said):
@@ -65,17 +71,20 @@ def sheet(results, note=""):
     ):
         if f"{name}-light.svg" in files:
             out += [f"## {title}", *([says] if says else []), picture(name, title)]
-    out += ["## Every figure", "Medians, with the lowest and the highest in small. † can't be compared with the others: \"What was sent\" says why."]
+    out += ["## Every figure", "Medians, with the lowest and the highest in small. † can't be compared with the others, and \\* has to be read with "
+            "its note, under the table."]
     for section in SECTIONS:
         rows = []
         for name in results.names(section):
             row = [cell(measure(name).title)]
             for key in servers:
                 value, apart = figure(results, name, key)
-                row.append(value + (" †" if results.odd(name, key) else "") + (f"<br><sub>{apart}</sub>" if apart else ""))
+                row.append(value + starred(results.mark(name, key)) + (f"<br><sub>{apart}</sub>" if apart else ""))
             rows.append(row)
         if rows:
             out += [f"### {section}", table(["", *map(cell, servers.values())], rows)]
+            if notes := results.footnotes(results.names(section)):
+                out.append("<br>\n".join(f"{starred(mark)} {cell(listed(names))}: {cell(why)}." for mark, names, why in notes))
             if section in TESTS:
                 out.append("<details>\n<summary>How this is measured, and what to watch for</summary>\n\n"
                            + "\n\n".join(TESTS[section]["how"]) + "\n\n"

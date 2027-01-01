@@ -8,6 +8,7 @@ import tempfile
 import unittest
 
 from msbench import charts, config, measures, method, report, share, sheet, site, tests
+from msbench.page import page
 from msbench.player import KINDS
 from msbench.results import Results
 from msbench.servers import SERVERS
@@ -311,6 +312,32 @@ class Shared(unittest.TestCase):
         with open(f"{share.RESULTS}/README.md") as file:
             self.assertEqual(file.read(), share.index())
 
+
+
+class Remarks(unittest.TestCase):
+    def results(self, **more):
+        servers = {key: {"name": key.title(), "type": key, "image": "x", "digest": "y", "notes": []} for key in ("silo", "plex")}
+        servers["silo"].update(more)
+        lines = [{"server": key, "measure": name, "value": 0.1} for key in servers for name in ("posters.first", "posters.again")]
+        with tempfile.TemporaryDirectory() as folder:
+            write(folder, lines, servers=servers)
+            return Results(folder)
+
+    def test_silos_posters_have_their_note_in_old_results_too(self):
+        for more in ({}, {"remarks": dict(SERVERS["silo"].remarks)}):
+            said = self.results(**more)
+            self.assertEqual((said.mark("posters.first", "silo"), said.mark("posters.first", "plex"), said.mark("posters.again", "silo")), (" *", "", ""))
+            note = "* Silo: " + SERVERS["silo"].remarks["posters.first"]
+            self.assertEqual(page(said).count(note), 1)
+            self.assertIn("\\" + note, sheet.sheet(said))
+
+    def test_a_note_can_be_of_any_server_and_is_text(self):
+        self.assertIn("* Silo: a &lt;b&gt;.", page(self.results(remarks={"posters.again": "a <b>"})))
+
+    def test_remarks_are_of_figures_that_there_are(self):
+        for kind in SERVERS.values():
+            for name in kind.remarks:
+                self.assertIn(name, measures.MEASURES)
 
 
 class Site(unittest.TestCase):

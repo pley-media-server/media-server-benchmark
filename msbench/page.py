@@ -88,7 +88,7 @@ def card(results, names):
     what, several = measure(names[0]), len(names) > 1
     every = [(results.median(name, key), results.spread(name, key)) for name in names for key in results.servers]
     highest = max([spread[1] if spread else median for median, spread in every if median is not None], default=0) or 1
-    rows, odd_ones = [], {}
+    rows = []
     for key, server in results.servers.items():
         for number, name in enumerate(names):
             median, spread = results.median(name, key), results.spread(name, key)
@@ -98,20 +98,17 @@ def card(results, names):
                 rows.append(f"<tr>{head}<td>{count}<td class='none'>no result")
                 continue
             odd = results.odd(name, key)
-            if odd:
-                odd_ones[server] = odd
             whisker = (f"<u style='left:{spread[0] / highest * 100:.1f}%;width:{(spread[1] - spread[0]) / highest * 100:.1f}%'></u>"
                        if spread else "")
             value, apart = figure(results, name, key)
             rows.append(
                 f"<tr>{head}<td>{count}<div class='bar'><div class='{'odd' if odd else ''}' style='width:"
                 f"{max(0.5, median / highest * 100):.1f}%;{paint(results, key)}'></div>{whisker}</div>"
-                f"<td><b>{value}</b>{' †' if odd else ''}" + (f"<small>{apart}{f', {spread[2]} times' if spread else ''}</small>" if apart else ""))
+                f"<td><b>{value}</b>{results.mark(name, key)}" + (f"<small>{apart}{f', {spread[2]} times' if spread else ''}</small>" if apart else ""))
     title = re.sub(r", \d+ streams?", "", what.title) if several else what.title
     better = "More is better." if what.more_is_better else "Less is better."
     counts = f" For {listed(name.split('.')[-1] for name in names)} streams at once." if several else ""
-    foot = "".join(f"<p class='foot'>† {text(listed(server for server, its in odd_ones.items() if its == odd))}: {text(odd)}.</p>"
-                   for odd in dict.fromkeys(odd_ones.values()))
+    foot = "".join(f"<p class='foot'>{mark} {text(listed(servers))}: {text(why)}.</p>" for mark, servers, why in results.footnotes(names))
     return (f"<section class='card{' several' if several else ''}'><h3>{text(title)}</h3><p>{text(what.says)}{counts} {better}</p>"
             f"<table>{''.join(rows)}</table>{foot}</section>")
 
@@ -183,9 +180,9 @@ def every_figure(results):
             cells = ""
             for key in results.servers:
                 value, apart = figure(results, name, key)
-                cells += f"<td>{value}{' †' if results.odd(name, key) else ''}" + (f"<small>{apart}</small>" if apart else "")
+                cells += f"<td>{value}{results.mark(name, key)}" + (f"<small>{apart}</small>" if apart else "")
             rows.append(f"<tr><th>{text(measure(name).title)}{cells}")
-    return ("<h2 id='figures'>Every figure</h2><p>Medians, with the lowest and the highest under them. † can't be compared with the others.</p>"
+    return ("<h2 id='figures'>Every figure</h2><p>Medians, with the lowest and the highest under them. † can't be compared with the others, and * has a note at its chart.</p>"
             "<div class='scroll'><table class='plain all'><tr><th><th>" + "<th>".join(
                 f"{text(name)}<small>{text(results.version(key))}</small>" for key, name in results.servers.items())
             + "".join(rows) + "</table></div>")

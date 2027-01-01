@@ -208,7 +208,6 @@ cd {{folder}}</div><button type="button">Copy</button></div></div>
     }
     measure = one.name;
     const figures = shown.figures[one.name], most = Math.max(...Object.values(figures).map(figure => figure.median)) || 1;
-    const odd = shown.servers.filter(server => figures[server.key]?.odd);
     const rows = shown.servers.map(server => {
       const figure = figures[server.key], row = make("div", {className: "row"}, make("span", {textContent: server.name, title: server.name}));
       if (!figure) {
@@ -217,7 +216,7 @@ cd {{folder}}</div><button type="button">Copy</button></div></div>
       }
       const fill = make("div", {className: figure.odd ? "fill odd" : "fill", style: `width:0;${paint(server)}`});
       requestAnimationFrame(() => requestAnimationFrame(() => fill.style.width = `${figure.median / most * 100}%`));
-      row.append(make("div", {className: "track"}, fill), make("b", {textContent: figure.shown + (figure.odd ? " †" : "")}));
+      row.append(make("div", {className: "track"}, fill), make("b", {textContent: figure.shown + figure.mark}));
       return row;
     });
     const picked = document.activeElement?.dataset?.measure;
@@ -234,8 +233,7 @@ cd {{folder}}</div><button type="button">Copy</button></div></div>
       make("h3", {textContent: one.title}),
       make("p", {textContent: `${one.says} ${one.more ? "More" : "Less"} is better.`}),
       make("div", {className: "rows"}, ...rows),
-      ...[...new Set(odd.map(server => figures[server.key].odd))].map(why => make("p", {className: "odds",
-        textContent: `† ${odd.filter(server => figures[server.key].odd === why).map(server => server.name).join(", ")}: ${why}.`})),
+      ...shown.footnotes[one.name].map(note => make("p", {className: "odds", textContent: note})),
       foot);
     if (picked) box.querySelector(`[data-measure="${CSS.escape(measure)}"]`)?.focus({preventScroll: true});
   }

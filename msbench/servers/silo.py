@@ -16,6 +16,7 @@ class Silo(Server):
     env = {"PORT": "8080", "JF_PORT": "8096", "PUID": "1000", "PGID": "1000", "ENABLE_REDIS": "true",
            "SECRET_KEY": secrets.token_urlsafe(48)}
     docker_args = ("--cap-add", "NET_ADMIN")
+    remarks = {"posters.first": "posters are made ahead, during the scan and after it, and not when they are first asked for"}
     notes = (
         "Silo's limit on requests is turned off: it answers a load test with 429.",
         "Silo makes its posters in the sizes it needs from the scan on, and goes on with that after the scan: it is in its "

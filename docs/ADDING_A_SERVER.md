@@ -65,6 +65,8 @@ nobody could check them otherwise.
   left.
 - `jump` is only for a server whose stream ends where its work does, and does what its
   own app does then.
+- `remarks` says what has to be read with one figure, by its name in `summary.json`, such as
+  work that the server does ahead. It stands right under that figure's chart.
 - `notes` says what a reader should know: a limit that was lifted, a default that was
   changed, work that it does in a scan and others don't, or a paid plan that it lacks.
   They are in every report. Write them about every server the same way, the one you

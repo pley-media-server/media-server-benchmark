@@ -7,7 +7,7 @@ import shutil
 
 from . import charts, report
 from .measures import measure
-from .page import ICON, LOGO, page, palette, text
+from .page import ICON, LOGO, listed, page, palette, text
 from .results import Results, figure, size
 from .share import RESULTS, ShareError, shared
 from .tests import described
@@ -91,9 +91,12 @@ def entry(name, folder, target, url):
         "rounds": said["config"]["rounds"], "tests": described(results.tests()), "note": said.get("note", ""),
         "servers": [{"key": key, "name": server, "kind": said["servers"][key]["name"], "type": said["servers"][key]["type"],
                      "version": re.sub(r"-[0-9a-f]{8,}$", "", results.version(key)), "color": charts.place(results, key)} for key, server in results.servers.items()],
-        "figures": {name: {key: {"median": results.median(name, key), "shown": figure(results, name, key)[0], "odd": results.odd(name, key) or ""}
+        "figures": {name: {key: {"median": results.median(name, key), "shown": figure(results, name, key)[0], "odd": bool(results.odd(name, key)),
+                                 "mark": results.mark(name, key)}
                            for key in results.servers if results.median(name, key) is not None}
                     for name in SHORT if name in results.values},
+        "footnotes": {name: [f"{mark} {listed(servers)}: {why}." for mark, servers, why in results.footnotes([name])]
+                      for name in SHORT if name in results.values},
     }
 
 

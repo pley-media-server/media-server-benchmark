@@ -5,6 +5,7 @@ import statistics
 
 from .config import command
 from .measures import MEASURES, PLAY_NAMES, PLAYS, SECTIONS, measure, play_of, shown
+from .servers import BUILT_IN
 from .tests import described, needs_films, needs_library
 
 SLOW, BUSY, BESIDE = 0.85, 0.3, 0.2
@@ -80,6 +81,29 @@ class Results:
         """Why this figure can't be compared with the others, or `None`."""
         problems = self.wrong(server).get(play_of(name))
         return "; ".join(problems) if problems else None
+
+    def remark(self, name, server):
+        """What to read with this figure, or `None`."""
+        said = self.environment["servers"][server]
+        # Results from before there were remarks have those of today.
+        known = said["remarks"] if "remarks" in said else getattr(BUILT_IN.get(said["type"]), "remarks", {})
+        return known.get(name)
+
+    def mark(self, name, server):
+        """What stands behind a figure that has something said of it."""
+        return (" †" if self.odd(name, server) else "") + (" *" if self.remark(name, server) else "")
+
+    def footnotes(self, names):
+        """What the marks of these figures mean: [(mark, servers, why)], with the servers of which the same is said together."""
+        found = {}
+        for name in names:
+            for server, called in self.servers.items():
+                if self.median(name, server) is None:
+                    continue
+                for mark, why in (("†", self.odd(name, server)), ("*", self.remark(name, server))):
+                    if why and called not in found.setdefault((mark, why), []):
+                        found[mark, why].append(called)
+        return [(mark, servers, why) for (mark, why), servers in found.items() if servers]
 
     def sent(self, play, server):
         """What the server sent: of the first round where something was wrong with it, or of the first of all."""

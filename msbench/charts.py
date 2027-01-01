@@ -96,7 +96,7 @@ def panel(results, name, theme, x, y, wide):
         if spread:
             low, high = left + bars * spread[0] / highest, left + bars * spread[1] / highest
             out.append(f"<path class='spread' d='M{low:.1f},{at + 8.5}H{high:.1f}M{low:.1f},{at + 5.5}v6M{high:.1f},{at + 5.5}v6'/>")
-        out.append(f"<text class='bold' x='{left + bars + 10}' y='{at + 13}'>{shown(median, what.unit)}{' †' if odd else ''}</text>")
+        out.append(f"<text class='bold' x='{left + bars + 10}' y='{at + 13}'>{shown(median, what.unit)}{results.mark(name, key)}</text>")
     return "".join(out), height
 
 

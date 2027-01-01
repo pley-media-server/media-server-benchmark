@@ -49,7 +49,7 @@ Memory, processor and disk. The table below has all of it.
 
 ## Every figure
 
-Medians, with the lowest and the highest in small. † can't be compared with the others: "What was sent" says why.
+Medians, with the lowest and the highest in small. † can't be compared with the others, and \* has to be read with its note, under the table.
 
 ### Starting
 
@@ -112,7 +112,7 @@ A scan with nothing changed can be over before anyone could ask. Its end is when
 | A movie's page | 0.4 ms | 5.3 ms | 0.9 ms | 1.2 ms | 1.0 ms |
 | A season's episodes | 0.3 ms | 5.1 ms | 1.6 ms | 0.6 ms | 3.2 ms |
 | Search | 1.7 ms | 7.7 ms | 5.2 ms | 0.7 ms | 4.6 ms |
-| Posters, first time | 447 ms | 541 ms | 333 ms | 165 ms | 6.3 ms |
+| Posters, first time | 447 ms | 541 ms | 333 ms | 165 ms | 6.3 ms \* |
 | Posters after that | 6.0 ms | 85 ms | 12 ms | 9.3 ms | 4.7 ms |
 | 100 movies by title, while it transcodes | 3.8 ms | 34 ms | 16 ms | 4.6 ms | 12 ms |
 | A movie's page, while it transcodes | 2.4 ms | 27 ms | 1.9 ms | 10 ms | 6.2 ms |
@@ -120,6 +120,8 @@ A scan with nothing changed can be over before anyone could ask. Its end is when
 | Many at once: movies' pages | 10,813/s | 479/s | 962/s | 2,285/s | 2,472/s |
 | Processor time of 1,000 of those: movies | 2.21 s | 10 s | 23 s | 1.19 s | 4.62 s |
 | Processor time of 1,000 of those: movies' pages | 0.33 s | 7.10 s | 3.81 s | 0.96 s | 1.48 s |
+
+\* Silo: posters are made ahead, during the scan and after it, and not when they are first asked for.
 
 <details>
 <summary>How this is measured, and what to watch for</summary>
@@ -156,6 +158,9 @@ Each movie, season and word is asked for once, as a server that remembers its la
 | 4K HDR to 1080p: 10 seconds loaded | 6,943 ms †<br><sub>6,934 ms to 6,953 ms</sub> | 5,471 ms<br><sub>5,464 ms to 5,709 ms</sub> | 3,766 ms †<br><sub>3,757 ms to 3,776 ms</sub> | 3,088 ms<br><sub>3,082 ms to 3,124 ms</sub> | 3,442 ms<br><sub>3,435 ms to 3,464 ms</sub> |
 | 4K HDR to 1080p: after a jump | 3,306 ms †<br><sub>2,952 ms to 3,932 ms</sub> | 3,446 ms<br><sub>3,366 ms to 3,639 ms</sub> | 1,408 ms †<br><sub>1,208 ms to 1,911 ms</sub> | 1,167 ms<br><sub>1,144 ms to 1,602 ms</sub> | 1,341 ms<br><sub>1,333 ms to 1,892 ms</sub> |
 | 4K HDR to 1080p: resumed in the middle | 3,492 ms †<br><sub>2,764 ms to 3,920 ms</sub> | 6,233 ms<br><sub>5,618 ms to 10,701 ms</sub> | 1,638 ms †<br><sub>1,434 ms to 1,935 ms</sub> | 1,493 ms<br><sub>1,173 ms to 1,514 ms</sub> | 2,263 ms<br><sub>1,884 ms to 2,288 ms</sub> |
+
+† Emby: HDR conversion isn't available without Emby Premiere.<br>
+† Plex: HDR conversion isn't available without Plex Pass.
 
 <details>
 <summary>How this is measured, and what to watch for</summary>
@@ -209,6 +214,9 @@ Eight viewers read the film in pieces of 8 MB as fast as they can. Then the vide
 | Picture quality at 720p | 87.6<br><sub>at 2.5 Mbit/s</sub> | 88.0<br><sub>at 2.3 Mbit/s</sub> | 87.5<br><sub>at 2.5 Mbit/s</sub> | 90.7<br><sub>at 3.6 Mbit/s</sub> | 92.5<br><sub>at 2.9 Mbit/s</sub> |
 | Its worst moments | 83.6 | 84.7 | 83.5 | 87.8 | 90.1 |
 
+† Emby: HDR conversion isn't available without Emby Premiere.<br>
+† Plex: HDR conversion isn't available without Plex Pass.
+
 <details>
 <summary>How this is measured, and what to watch for</summary>
 
@@ -251,6 +259,9 @@ Streams are loaded as fast as they are made. Speed is how much film the viewer w
 | The server itself on disk | 518 MB | 1.30 GB | 532 MB | 796 MB | 2.91 GB |
 | Read from disk by the scan | 365 MB | 538 MB | 566 MB | 457 MB | 703 MB |
 | Written to disk by the scan | 149 MB | 269 MB | 380 MB | 2.6 MB | 424 MB |
+
+† Emby: HDR conversion isn't available without Emby Premiere.<br>
+† Plex: HDR conversion isn't available without Plex Pass.
 
 <details>
 <summary>How this is measured, and what to watch for</summary>
