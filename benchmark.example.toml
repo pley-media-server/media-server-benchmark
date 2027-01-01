@@ -1,0 +1,93 @@
+# Every setting, with its default. Put the ones that you change in a file of your
+# own, benchmark.toml, which ./bench reads by itself. What is in there wins over the
+# profile (-p), so a whole copy of this would undo it.
+
+# Which servers. The report keeps this order: emby, jellyfin, plex,
+# pley, silo, and your own from [server.<name>] below.
+servers = ["emby", "jellyfin", "plex", "pley", "silo"]
+
+# What is tested. Each is a group, and a part of one can be named alone, such as
+# "playback.hdr" or "library.rescan": ./bench list has them all.
+tests = ["startup", "library", "browsing", "playback", "streaming", "transcoding", "idle"]
+
+# How often everything is done. Each round starts every server from nothing, in
+# another order. One round shows the large differences; three show which of the
+# small ones are real.
+rounds = 3
+
+[limits]
+cpus = 4             # cores for a server; the load generator takes the others. 2 if Docker has only 4
+memory = "4g"
+scan = "1h"          # a scan that takes longer is cut off, and the report says so
+background = "5m"    # how long work after a scan is waited for
+start = "3m"
+
+[library]
+videos = 2000        # movies and episodes together
+movies = 0.4         # the share of them that are movies
+seasons = 5          # of each show
+episodes = 10        # of each season
+added = 20           # movies added after the scan, for "New movies"
+
+# Your own library in place of a made one. It is only read. The report says how
+# many videos each server found, and never what they are. Plex and Silo run as user
+# 1000, which has to be able to read it.
+movies_folder = ""   # such as "/mnt/media/Movies"
+shows_folder = ""
+search = ""          # a word that is in some titles of it
+
+# What a made library is made of: shares of each kind, in any whole numbers.
+[library.mix]
+mkv-h264-aac = 16
+mkv-h264-ac3 = 12
+mkv-h264-eac3 = 16
+mkv-h264-dts = 8
+mkv-h264-flac = 2
+mkv-hevc-aac = 8
+mkv-hdr-eac3 = 6     # 4K HDR10
+mkv-hdr-truehd = 4
+mkv-av1-opus = 3
+mp4-h264-aac = 14
+mp4-h264-eac3 = 3
+mp4-hevc-aac = 3
+ts-h264-ac3 = 2
+avi-mpeg4-mp3 = 3
+
+[browsing]
+requests = 50        # of each page, one after the other
+posters = 60
+connections = 16     # at once, for "Many at once"
+seconds = 8
+
+[films]
+source = "blender"   # two open films, 1.2 GB to download once; "generated" downloads nothing
+minutes = 20         # the 4K one is half as long
+
+[playback]
+runs = 5             # in each round
+
+[streaming]
+viewers = 8          # of the film as it is
+streams = [1, 4]     # with the sound converted, at once
+seconds = 8
+
+[transcoding]
+streams = [1, 2, 4]
+seconds = 15
+quality = true       # compares the picture with the film (VMAF)
+
+[idle]
+settle = 60          # seconds for which its memory hasn't fallen, before it is looked at
+seconds = 30
+
+# Another image of a server, another name for it, or the same server twice:
+#
+# [server.plex]
+# image = "plexinc/pms-docker:1.43.6.11212-fa660d0cd"
+#
+# [server.jellyfin-nightly]
+# type = "jellyfin"
+# name = "Jellyfin nightly"
+# image = "jellyfin/jellyfin:unstable"
+# env = { SOME_SETTING = "1" }
+# docker_args = ["--device", "/dev/dri"]

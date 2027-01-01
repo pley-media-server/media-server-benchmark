@@ -1,0 +1,45 @@
+name: Test
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      servers:
+        description: Servers to run the quick benchmark on, to see that their adapters work
+        default: emby,jellyfin,plex,pley,silo
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python: ["3.11", "3.14"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+      - run: python3 -m unittest discover -s tests
+      - run: ./bench site
+
+  adapters:
+    # Shared computers are no place to compare servers: this only shows that every step works.
+    if: github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - run: ./bench run -p quick --set limits.cpus=2 --servers "$SERVERS" -o runs/adapters
+        env:
+          SERVERS: ${{ inputs.servers }}
+      - run: "! grep '\"measure\": \"error\"' runs/adapters/results.jsonl"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: results
+          path: runs/adapters

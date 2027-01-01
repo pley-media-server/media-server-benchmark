@@ -1,0 +1,6 @@
+/runs/
+/site/
+/benchmark.toml
+/adapters/*
+!/adapters/README.md
+__pycache__/

@@ -1,0 +1,14 @@
+#!/usr/bin/env python3
+"""./bench: see README.md."""
+
+import sys
+
+if sys.version_info < (3, 11):
+    sys.exit("The benchmark needs Python 3.11 or newer.")
+
+from msbench.cli import main
+
+# Its progress is worth following in a file or a log too.
+sys.stdout.reconfigure(line_buffering=True)
+
+sys.exit(main())

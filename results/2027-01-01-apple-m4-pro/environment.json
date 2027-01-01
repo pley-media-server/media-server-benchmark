@@ -1,0 +1,177 @@
+{
+  "benchmark": "0.1.0",
+  "commit": "72ab642",
+  "method": 1,
+  "date": "2027-01-01",
+  "processor": "Apple M4 Pro",
+  "architecture": "aarch64",
+  "docker_cores": 12,
+  "docker_memory": 12599218176,
+  "docker": "29.8.2",
+  "system": "OrbStack",
+  "kernel": "7.2.12-orbstack-00394-gbecdd6130068",
+  "disk": "overlayfs",
+  "host": "Darwin",
+  "load_generator_apart": true,
+  "load": 0.24,
+  "cores": 12,
+  "config": {
+    "servers": [
+      "emby",
+      "jellyfin",
+      "plex",
+      "pley",
+      "silo"
+    ],
+    "tests": [
+      "startup",
+      "library",
+      "browsing",
+      "playback",
+      "streaming",
+      "transcoding",
+      "idle"
+    ],
+    "rounds": 1,
+    "limits": {
+      "cpus": 4,
+      "memory": "4g",
+      "scan": "1h",
+      "background": "5m",
+      "start": "3m"
+    },
+    "library": {
+      "videos": 500,
+      "movies": 0.4,
+      "seasons": 5,
+      "episodes": 10,
+      "added": 20,
+      "movies_folder": "",
+      "shows_folder": "",
+      "search": "",
+      "mix": {
+        "mkv-h264-aac": 16,
+        "mkv-h264-ac3": 12,
+        "mkv-h264-eac3": 16,
+        "mkv-h264-dts": 8,
+        "mkv-h264-flac": 2,
+        "mkv-hevc-aac": 8,
+        "mkv-hdr-eac3": 6,
+        "mkv-hdr-truehd": 4,
+        "mkv-av1-opus": 3,
+        "mp4-h264-aac": 14,
+        "mp4-h264-eac3": 3,
+        "mp4-hevc-aac": 3,
+        "ts-h264-ac3": 2,
+        "avi-mpeg4-mp3": 3
+      }
+    },
+    "browsing": {
+      "requests": 20,
+      "posters": 60,
+      "connections": 16,
+      "seconds": 4
+    },
+    "films": {
+      "source": "generated",
+      "minutes": 4
+    },
+    "playback": {
+      "runs": 3
+    },
+    "streaming": {
+      "viewers": 8,
+      "streams": [
+        1,
+        4
+      ],
+      "seconds": 4
+    },
+    "transcoding": {
+      "streams": [
+        1,
+        2
+      ],
+      "seconds": 8,
+      "quality": true
+    },
+    "idle": {
+      "settle": 30,
+      "seconds": 15
+    },
+    "server": {}
+  },
+  "servers": {
+    "emby": {
+      "name": "Emby",
+      "type": "emby",
+      "image": "emby/embyserver:latest",
+      "digest": "sha256:b5c1a00316672f54d91fbc96b8e5376d6a06590ddf728fcb7dd59976bbf8bab5",
+      "notes": [
+        "Emby is tested without Emby Premiere, which converting HDR colors takes. Without it, its 4K HDR streams are made 1080p and stay HDR, which is less work.",
+        "Converting HDR colors in software is off in Emby until someone turns it on. It is on here.",
+        "When two films begin to be transcoded in the same instant soon after Emby started, both can fail for good. Each film is played once before several are played at once, and for the pages that are opened meanwhile they begin in turn. That is so for all servers."
+      ]
+    },
+    "jellyfin": {
+      "name": "Jellyfin",
+      "type": "jellyfin",
+      "image": "jellyfin/jellyfin:latest",
+      "digest": "sha256:fea863d0cd9ec445985d9c75fc6ed64e38a1d2766cf0c250a33d553f4fc1b771",
+      "notes": [
+        "Jellyfin reads as many files at once as there are cores, less 3: one on the 4 cores that servers have by default. With more cores it reads more at once.",
+        "Converting HDR colors in software is off in Jellyfin until someone turns it on. It is on here.",
+        "When a film is resumed or jumped in, Jellyfin can start its transcode twice: first from the beginning, as the stream's first piece is asked for, which players need before any other, and then at the place.",
+        "Jellyfin makes a small blurred stand-in of each poster during the scan, which no setting turns off."
+      ]
+    },
+    "plex": {
+      "name": "Plex",
+      "type": "plex",
+      "image": "plexinc/pms-docker:latest",
+      "digest": "sha256:78be67b5a53da4ca21c9c78614486b9e54a39715f2c4eb558b451c7ff49e02ff",
+      "notes": [
+        "Plex reaches the internet, the others don't: it downloads the codecs it reads and transcodes with. The small first library has it do that before anything is timed.",
+        "Plex takes pictures out of every video during its scan, which is most of its scan's time: three of an episode that it doesn't know from online, as all are here, and one of those it does. No setting was found that turns it off. So its scan of a library that it can look up may take less time than here, before what it then downloads.",
+        "Plex works on one movie at a time in a scan, and keeps its own copies of the posters that lie beside the videos.",
+        "Plex is tested without an account, and so without Plex Pass, which converting HDR colors takes. Without it, its 4K HDR streams are made 1080p and stay HDR, which is less work.",
+        "Plex goes on working after it sent a file, with one core and for longer the more that was. It is in its processor time for each GB, and the next test waits for its end.",
+        "Plex's own app plays DASH where it can. Every server is asked for HLS here, which Plex makes in longer pieces."
+      ]
+    },
+    "pley": {
+      "name": "Pley",
+      "type": "pley",
+      "image": "ghcr.io/pley-media-server/pley:latest",
+      "digest": "sha256:4880158c80f57dfa924c626f0dd9d3e1f55b27980cf3c8d399b202af145b233c",
+      "notes": [
+        "Pley's limit of 4 transcodes at once is raised to 32.",
+        "Pley keeps the streams that it makes in memory as long as it slows them down once they are two minutes ahead. That is off here, so they are on its disk, as the other servers' are.",
+        "Pley begins a transcode with faster encoder settings than it goes on with once it is ahead of its viewer. Its speed, its picture and its bitrate are all of a stream from its start.",
+        "Opening a movie's page has Pley read the start of its file and look for its keyframes, in case it is played. That work is in what the page takes. The playback tests don't open the page first.",
+        "Pley looks for shows online, which can't be turned off. Without the internet, as here, that fails at once."
+      ]
+    },
+    "silo": {
+      "name": "Silo",
+      "type": "silo",
+      "image": "ghcr.io/silo-server/silo-server:latest",
+      "digest": "sha256:965b4e0486d0abc92c54b269ea08b80ab8e76482b7c05e3fb0ff0b4478774fc5",
+      "notes": [
+        "Silo's limit on requests is turned off: it answers a load test with 429.",
+        "Silo makes its posters in the sizes it needs from the scan on, and goes on with that after the scan: it is in its scan's processor time, and its posters are ready when they are first asked for.",
+        "Silo's container has its own PostgreSQL in it, and Redis, which its makers' setup turns on. Both are in its memory and processor time.",
+        "With fewer than 8 cores, Silo starts a transcode once two pieces of it are made, and with 8 or more once one is.",
+        "Silo takes a picture out of movies that have no poster, when it starts and every 15 minutes. All movies here have one but the new ones.",
+        "Silo's own app gets a film of which only the sound is converted as one file, not as HLS, which every server is asked for here."
+      ]
+    }
+  },
+  "tools": {
+    "Python": "3.13.18",
+    "FFmpeg": "9.1",
+    "wrk": "4.2.0",
+    "VMAF": "3.0.0"
+  },
+  "note": "One quick round on a quiet Mac. The benchmark's commit is from before this repository was public."
+}

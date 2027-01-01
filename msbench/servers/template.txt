@@ -1,0 +1,104 @@
+"""How the benchmark uses {{Name}}. This runs in the load generator's container.
+
+Write each method, then: ./bench try {{name}}
+docs/ADDING_A_SERVER.md says what keeps it fair. The five in msbench/servers are examples."""
+
+from msbench.player import KINDS, Playback
+from msbench.servers.base import PASSWORD, USER, Server
+
+
+class {{Class}}(Server):
+    name = "{{Name}}"
+    image = "{{image}}"
+    port = {{port}}
+    data = ("/config",)            # the folders it writes to: each gets a new volume
+    env = {}
+    docker_args = ()
+    scans_new_libraries = True     # False if a library that was added waits for scan()
+    setup_code = None              # a pattern for a code that its first start prints in the log
+    notes = (
+        # What a reader should know: a limit that was lifted, a default that was changed, a plan it lacks.
+    )
+
+    # self.http asks the server: get, post and put give the JSON of an answer, and fail on an error. What is in
+    # self.http.headers goes with every request, such as the token after login().
+
+    def ready(self):
+        # Done starting, and not only answering.
+        return self.http.request("GET", "/TODO", timeout=2).status == 200
+
+    def version(self):
+        raise NotImplementedError
+
+    def setup(self, code):
+        # The first start: an administrator named USER with PASSWORD. Then turn off what isn't compared, such as online
+        # metadata, previews, intro detection, watching folders, and slowing streams down. Nothing else is tuned.
+        raise NotImplementedError
+
+    def login(self):
+        # Signs in anew, and keeps the token: self.http.headers["Authorization"] = f"Bearer {token}"
+        raise NotImplementedError
+
+    def allow_load(self):
+        # Lifts limits on requests and streams, where it has some, to more than the tests ask for: 32 streams. Say so in `notes`.
+        pass
+
+    def add_library(self, name, kind, path):
+        # `kind` is "movies" or "shows".
+        raise NotImplementedError
+
+    def scan(self):
+        # Starts a scan of every library, without waiting for it.
+        raise NotImplementedError
+
+    def busy(self):
+        # Whether a scan is going. Asked several times a second, so it should be cheap and never cached.
+        raise NotImplementedError
+
+    def count(self):
+        # All movies and episodes, also while a scan is going.
+        raise NotImplementedError
+
+    def unread(self, library, kind):
+        # Of the first 100 movies by title, or as many episodes: how many it has listed but not read yet, such as those
+        # without a codec or a length, and how many were looked at.
+        raise NotImplementedError
+
+    def pages(self, movies, shows, searches):
+        # The requests that its own web app makes for each page: docs/ADDING_A_SERVER.md has what belongs to each. A page is a
+        # list of paths: the first is asked for alone, the rest at once after it. `movies` and `shows` are libraries' names.
+        # `shows` can be None.
+        return {
+            "home": [["/TODO: the libraries", "/TODO: what its home page shows"]],
+            "grid": [["/TODO: the first 100 movies by title"]],
+            "grid_deep": [["/TODO: 100 movies from 80% of the library"]],
+            "detail": [],          # one page for each of those first 100 movies
+            "episodes": [],        # one for each season of the first 20 shows
+            "search": [[f"/TODO?q={word}&limit=50"] for word in searches],
+        }, []                      # and the paths of those movies' posters, 300 pixels wide
+
+    def find(self, library, title):
+        # The id of the movie whose title starts like that, or None.
+        raise NotImplementedError
+
+    def play(self, item, kind, start=0.0):
+        # Presses Play, for a client that plays only H.264 up to 1080p with AAC in stereo, in MP4 or HLS, without HDR.
+        playback, wanted = Playback(self.http), KINDS[kind]
+        # Ask with playback.http from here on: several films are started at once, and each has a connection of its own.
+        # wanted.height and wanted.kbps are the most it asks for; kbps is 0 for no limit. `start` is in seconds.
+        # Where it wants to know which player asks, each playback is another, or the second one would end the first.
+        # Then set one of these:
+        #   playback.direct = "/path"         the file itself, with ranges
+        #   playback.url = "/path.m3u8"       an HLS playlist. Of several sizes the client takes the first, and stays with it
+        # and where the server needs it later:
+        #   playback.session = "its id"
+        #   playback.offset = start           if the stream begins at `start` and not at the film's beginning
+        #   playback.said = {"method": ...}   what the server says it does
+        raise NotImplementedError
+
+    def stop(self, playback):
+        # Ends it, and the server's work on it.
+        raise NotImplementedError
+
+    # def jump(self, playback, seconds):
+    #     Only if its stream ends where its work does: goes on from there as its own app does, and returns True.
