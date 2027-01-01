@@ -481,7 +481,7 @@
       }
     },
     "scan.memory": {
-      "title": "Most memory: the scan",
+      "title": "Peak memory: the scan",
       "unit": "bytes",
       "more_is_better": false,
       "servers": {
@@ -1147,7 +1147,7 @@
       }
     },
     "use.memory.grid": {
-      "title": "Most memory: many ask for movies",
+      "title": "Peak memory: many ask for movies",
       "unit": "bytes",
       "more_is_better": false,
       "servers": {
@@ -1295,7 +1295,7 @@
       }
     },
     "use.memory.detail": {
-      "title": "Most memory: many open a movie's page",
+      "title": "Peak memory: many open a movie's page",
       "unit": "bytes",
       "more_is_better": false,
       "servers": {
@@ -2228,7 +2228,7 @@
       }
     },
     "use.memory.direct": {
-      "title": "Most memory: sending a film as it is",
+      "title": "Peak memory: sending a film as it is",
       "unit": "bytes",
       "more_is_better": false,
       "servers": {
@@ -2376,7 +2376,7 @@
       }
     },
     "memory.remux.1": {
-      "title": "Most memory: sound converted, 1 stream",
+      "title": "Peak memory: sound converted, 1 stream",
       "unit": "bytes",
       "more_is_better": false,
       "servers": {
@@ -2524,7 +2524,7 @@
       }
     },
     "memory.remux.4": {
-      "title": "Most memory: sound converted, 4 streams",
+      "title": "Peak memory: sound converted, 4 streams",
       "unit": "bytes",
       "more_is_better": false,
       "servers": {
@@ -2672,7 +2672,7 @@
       }
     },
     "memory.transcode.1": {
-      "title": "Most memory: 1080p to 720p, 1 stream",
+      "title": "Peak memory: 1080p to 720p, 1 stream",
       "unit": "bytes",
       "more_is_better": false,
       "servers": {
@@ -2894,7 +2894,7 @@
       }
     },
     "memory.transcode.2": {
-      "title": "Most memory: 1080p to 720p, 2 streams",
+      "title": "Peak memory: 1080p to 720p, 2 streams",
       "unit": "bytes",
       "more_is_better": false,
       "servers": {
@@ -3048,7 +3048,7 @@
       }
     },
     "memory.hdr.1": {
-      "title": "Most memory: 4K HDR to 1080p, 1 stream",
+      "title": "Peak memory: 4K HDR to 1080p, 1 stream",
       "unit": "bytes",
       "more_is_better": false,
       "servers": {
@@ -3204,7 +3204,7 @@
       }
     },
     "memory.hdr.2": {
-      "title": "Most memory: 4K HDR to 1080p, 2 streams",
+      "title": "Peak memory: 4K HDR to 1080p, 2 streams",
       "unit": "bytes",
       "more_is_better": false,
       "servers": {

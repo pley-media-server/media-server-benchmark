@@ -63,10 +63,10 @@ MEASURES = {
     "quality.transcode": Measure("Transcoding", "Picture quality at 720p", "VMAF", "How close it is to the film: 100 is the same.", True),
     "quality.low": Measure("Transcoding", "Its worst moments", "VMAF", "What 19 of 20 frames are better than.", True),
     "idle.memory": Measure("Resources", "Memory at rest", "bytes", MEMORY, headline=True),
-    "scan.memory": Measure("Resources", "Most memory: the scan", "bytes", MEMORY, headline=True),
-    "use.memory.grid": Measure("Resources", "Most memory: many ask for movies", "bytes", MEMORY),
-    "use.memory.detail": Measure("Resources", "Most memory: many open a movie's page", "bytes", MEMORY),
-    "use.memory.direct": Measure("Resources", "Most memory: sending a film as it is", "bytes", MEMORY),
+    "scan.memory": Measure("Resources", "Peak memory: the scan", "bytes", MEMORY, headline=True),
+    "use.memory.grid": Measure("Resources", "Peak memory: many ask for movies", "bytes", MEMORY),
+    "use.memory.detail": Measure("Resources", "Peak memory: many open a movie's page", "bytes", MEMORY),
+    "use.memory.direct": Measure("Resources", "Peak memory: sending a film as it is", "bytes", MEMORY),
     "idle.cpu": Measure("Resources", "Processor at rest", "core", "The share of one core."),
     "use.cores.scan": Measure("Resources", "Cores in use: the scan", "cores", CORES),
     "use.cores.grid": Measure("Resources", "Cores in use: many ask for movies", "cores", CORES),
@@ -102,7 +102,7 @@ def measure(name):
             "speed": Measure(section, f"{title}: speed", "x", "Times faster than it is watched, for the viewer who gets the least.",
                              True, headline=name == "speed.transcode.1"),
             "cost": Measure(section, f"{title}: processor time", "cpu s", "For each minute of film."),
-            "memory": Measure("Resources", f"Most memory: {title[0].lower() + title[1:]}", "bytes", MEMORY),
+            "memory": Measure("Resources", f"Peak memory: {title[0].lower() + title[1:]}", "bytes", MEMORY),
             "cores": Measure("Resources", f"Cores in use: {title[0].lower() + title[1:]}", "cores", CORES),
         }[found[1]]
     return None

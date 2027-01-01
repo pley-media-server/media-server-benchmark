@@ -39,11 +39,11 @@ use.cores.scan,Cores in use: the scan,cores,jellyfin,1.4661473860656344,1.466147
 use.cores.scan,Cores in use: the scan,cores,plex,1.3916023599562684,1.3916023599562684,1.3916023599562684,1
 use.cores.scan,Cores in use: the scan,cores,pley,2.5214470103437767,2.5214470103437767,2.5214470103437767,1
 use.cores.scan,Cores in use: the scan,cores,silo,2.2256160622577257,2.2256160622577257,2.2256160622577257,1
-scan.memory,Most memory: the scan,bytes,emby,241508352,241508352,241508352,1
-scan.memory,Most memory: the scan,bytes,jellyfin,573984768,573984768,573984768,1
-scan.memory,Most memory: the scan,bytes,plex,392388608,392388608,392388608,1
-scan.memory,Most memory: the scan,bytes,pley,102711296,102711296,102711296,1
-scan.memory,Most memory: the scan,bytes,silo,603582464,603582464,603582464,1
+scan.memory,Peak memory: the scan,bytes,emby,241508352,241508352,241508352,1
+scan.memory,Peak memory: the scan,bytes,jellyfin,573984768,573984768,573984768,1
+scan.memory,Peak memory: the scan,bytes,plex,392388608,392388608,392388608,1
+scan.memory,Peak memory: the scan,bytes,pley,102711296,102711296,102711296,1
+scan.memory,Peak memory: the scan,bytes,silo,603582464,603582464,603582464,1
 scan.read,Read from disk by the scan,bytes,emby,364728320,364728320,364728320,1
 scan.read,Read from disk by the scan,bytes,jellyfin,537579520,537579520,537579520,1
 scan.read,Read from disk by the scan,bytes,plex,565706752,565706752,565706752,1
@@ -129,11 +129,11 @@ use.cores.grid,Cores in use: many ask for movies,cores,jellyfin,3.45914986560604
 use.cores.grid,Cores in use: many ask for movies,cores,plex,3.5677181225839996,3.5677181225839996,3.5677181225839996,1
 use.cores.grid,Cores in use: many ask for movies,cores,pley,2.6605170863716543,2.6605170863716543,2.6605170863716543,1
 use.cores.grid,Cores in use: many ask for movies,cores,silo,3.672684162213518,3.672684162213518,3.672684162213518,1
-use.memory.grid,Most memory: many ask for movies,bytes,emby,249774080,249774080,249774080,1
-use.memory.grid,Most memory: many ask for movies,bytes,jellyfin,355479552,355479552,355479552,1
-use.memory.grid,Most memory: many ask for movies,bytes,plex,60649472,60649472,60649472,1
-use.memory.grid,Most memory: many ask for movies,bytes,pley,275382272,275382272,275382272,1
-use.memory.grid,Most memory: many ask for movies,bytes,silo,667533312,667533312,667533312,1
+use.memory.grid,Peak memory: many ask for movies,bytes,emby,249774080,249774080,249774080,1
+use.memory.grid,Peak memory: many ask for movies,bytes,jellyfin,355479552,355479552,355479552,1
+use.memory.grid,Peak memory: many ask for movies,bytes,plex,60649472,60649472,60649472,1
+use.memory.grid,Peak memory: many ask for movies,bytes,pley,275382272,275382272,275382272,1
+use.memory.grid,Peak memory: many ask for movies,bytes,silo,667533312,667533312,667533312,1
 load.detail,Many at once: movies' pages,per s,emby,10813.01,10813.01,10813.01,1
 load.detail,Many at once: movies' pages,per s,jellyfin,479.33,479.33,479.33,1
 load.detail,Many at once: movies' pages,per s,plex,962.16,962.16,962.16,1
@@ -149,11 +149,11 @@ use.cores.detail,Cores in use: many open a movie's page,cores,jellyfin,3.3985503
 use.cores.detail,Cores in use: many open a movie's page,cores,plex,3.6605293230194187,3.6605293230194187,3.6605293230194187,1
 use.cores.detail,Cores in use: many open a movie's page,cores,pley,2.1854438511184444,2.1854438511184444,2.1854438511184444,1
 use.cores.detail,Cores in use: many open a movie's page,cores,silo,3.6607263830842003,3.6607263830842003,3.6607263830842003,1
-use.memory.detail,Most memory: many open a movie's page,bytes,emby,246243328,246243328,246243328,1
-use.memory.detail,Most memory: many open a movie's page,bytes,jellyfin,360816640,360816640,360816640,1
-use.memory.detail,Most memory: many open a movie's page,bytes,plex,48201728,48201728,48201728,1
-use.memory.detail,Most memory: many open a movie's page,bytes,pley,260825088,260825088,260825088,1
-use.memory.detail,Most memory: many open a movie's page,bytes,silo,645521408,645521408,645521408,1
+use.memory.detail,Peak memory: many open a movie's page,bytes,emby,246243328,246243328,246243328,1
+use.memory.detail,Peak memory: many open a movie's page,bytes,jellyfin,360816640,360816640,360816640,1
+use.memory.detail,Peak memory: many open a movie's page,bytes,plex,48201728,48201728,48201728,1
+use.memory.detail,Peak memory: many open a movie's page,bytes,pley,260825088,260825088,260825088,1
+use.memory.detail,Peak memory: many open a movie's page,bytes,silo,645521408,645521408,645521408,1
 rescan.done,Scan with nothing changed,s,emby,0.23837657300009596,0.23837657300009596,0.23837657300009596,1
 rescan.done,Scan with nothing changed,s,jellyfin,0.5906861109997408,0.5906861109997408,0.5906861109997408,1
 rescan.done,Scan with nothing changed,s,plex,0.08936873899983766,0.08936873899983766,0.08936873899983766,1
@@ -274,11 +274,11 @@ use.cores.direct,Cores in use: sending a film as it is,cores,jellyfin,3.26397274
 use.cores.direct,Cores in use: sending a film as it is,cores,plex,3.3467769999999994,3.3467769999999994,3.3467769999999994,1
 use.cores.direct,Cores in use: sending a film as it is,cores,pley,3.0130782499999995,3.0130782499999995,3.0130782499999995,1
 use.cores.direct,Cores in use: sending a film as it is,cores,silo,2.29630925,2.29630925,2.29630925,1
-use.memory.direct,Most memory: sending a film as it is,bytes,emby,198090752,198090752,198090752,1
-use.memory.direct,Most memory: sending a film as it is,bytes,jellyfin,235048960,235048960,235048960,1
-use.memory.direct,Most memory: sending a film as it is,bytes,plex,155475968,155475968,155475968,1
-use.memory.direct,Most memory: sending a film as it is,bytes,pley,164847616,164847616,164847616,1
-use.memory.direct,Most memory: sending a film as it is,bytes,silo,344252416,344252416,344252416,1
+use.memory.direct,Peak memory: sending a film as it is,bytes,emby,198090752,198090752,198090752,1
+use.memory.direct,Peak memory: sending a film as it is,bytes,jellyfin,235048960,235048960,235048960,1
+use.memory.direct,Peak memory: sending a film as it is,bytes,plex,155475968,155475968,155475968,1
+use.memory.direct,Peak memory: sending a film as it is,bytes,pley,164847616,164847616,164847616,1
+use.memory.direct,Peak memory: sending a film as it is,bytes,silo,344252416,344252416,344252416,1
 speed.remux.1,"Sound converted, 1 stream: speed",x,emby,76.19438218058781,76.19438218058781,76.19438218058781,1
 speed.remux.1,"Sound converted, 1 stream: speed",x,jellyfin,253.730747387603,253.730747387603,253.730747387603,1
 speed.remux.1,"Sound converted, 1 stream: speed",x,plex,87.85835613049693,87.85835613049693,87.85835613049693,1
@@ -294,11 +294,11 @@ cores.remux.1,"Cores in use: sound converted, 1 stream",cores,jellyfin,1.8370663
 cores.remux.1,"Cores in use: sound converted, 1 stream",cores,plex,1.2264364725602424,1.2264364725602424,1.2264364725602424,1
 cores.remux.1,"Cores in use: sound converted, 1 stream",cores,pley,1.402656928660764,1.402656928660764,1.402656928660764,1
 cores.remux.1,"Cores in use: sound converted, 1 stream",cores,silo,1.7521548106589884,1.7521548106589884,1.7521548106589884,1
-memory.remux.1,"Most memory: sound converted, 1 stream",bytes,emby,205979648,205979648,205979648,1
-memory.remux.1,"Most memory: sound converted, 1 stream",bytes,jellyfin,299634688,299634688,299634688,1
-memory.remux.1,"Most memory: sound converted, 1 stream",bytes,plex,63737856,63737856,63737856,1
-memory.remux.1,"Most memory: sound converted, 1 stream",bytes,pley,185868288,185868288,185868288,1
-memory.remux.1,"Most memory: sound converted, 1 stream",bytes,silo,367624192,367624192,367624192,1
+memory.remux.1,"Peak memory: sound converted, 1 stream",bytes,emby,205979648,205979648,205979648,1
+memory.remux.1,"Peak memory: sound converted, 1 stream",bytes,jellyfin,299634688,299634688,299634688,1
+memory.remux.1,"Peak memory: sound converted, 1 stream",bytes,plex,63737856,63737856,63737856,1
+memory.remux.1,"Peak memory: sound converted, 1 stream",bytes,pley,185868288,185868288,185868288,1
+memory.remux.1,"Peak memory: sound converted, 1 stream",bytes,silo,367624192,367624192,367624192,1
 speed.remux.4,"Sound converted, 4 streams: speed",x,emby,73.80495644178546,73.80495644178546,73.80495644178546,1
 speed.remux.4,"Sound converted, 4 streams: speed",x,jellyfin,150.02483794422022,150.02483794422022,150.02483794422022,1
 speed.remux.4,"Sound converted, 4 streams: speed",x,plex,66.18764452518646,66.18764452518646,66.18764452518646,1
@@ -314,11 +314,11 @@ cores.remux.4,"Cores in use: sound converted, 4 streams",cores,jellyfin,3.957630
 cores.remux.4,"Cores in use: sound converted, 4 streams",cores,plex,3.764205748605532,3.764205748605532,3.764205748605532,1
 cores.remux.4,"Cores in use: sound converted, 4 streams",cores,pley,3.996657283043446,3.996657283043446,3.996657283043446,1
 cores.remux.4,"Cores in use: sound converted, 4 streams",cores,silo,3.9797495387536266,3.9797495387536266,3.9797495387536266,1
-memory.remux.4,"Most memory: sound converted, 4 streams",bytes,emby,231223296,231223296,231223296,1
-memory.remux.4,"Most memory: sound converted, 4 streams",bytes,jellyfin,454045696,454045696,454045696,1
-memory.remux.4,"Most memory: sound converted, 4 streams",bytes,plex,83632128,83632128,83632128,1
-memory.remux.4,"Most memory: sound converted, 4 streams",bytes,pley,220848128,220848128,220848128,1
-memory.remux.4,"Most memory: sound converted, 4 streams",bytes,silo,439549952,439549952,439549952,1
+memory.remux.4,"Peak memory: sound converted, 4 streams",bytes,emby,231223296,231223296,231223296,1
+memory.remux.4,"Peak memory: sound converted, 4 streams",bytes,jellyfin,454045696,454045696,454045696,1
+memory.remux.4,"Peak memory: sound converted, 4 streams",bytes,plex,83632128,83632128,83632128,1
+memory.remux.4,"Peak memory: sound converted, 4 streams",bytes,pley,220848128,220848128,220848128,1
+memory.remux.4,"Peak memory: sound converted, 4 streams",bytes,silo,439549952,439549952,439549952,1
 speed.transcode.1,"1080p to 720p, 1 stream: speed",x,emby,13.686455245409745,13.686455245409745,13.686455245409745,1
 speed.transcode.1,"1080p to 720p, 1 stream: speed",x,jellyfin,13.848357133593378,13.848357133593378,13.848357133593378,1
 speed.transcode.1,"1080p to 720p, 1 stream: speed",x,plex,12.756838869240799,12.756838869240799,12.756838869240799,1
@@ -334,11 +334,11 @@ cores.transcode.1,"Cores in use: 1080p to 720p, 1 stream",cores,jellyfin,3.70348
 cores.transcode.1,"Cores in use: 1080p to 720p, 1 stream",cores,plex,3.1007024047542946,3.1007024047542946,3.1007024047542946,1
 cores.transcode.1,"Cores in use: 1080p to 720p, 1 stream",cores,pley,3.7798912825545434,3.7798912825545434,3.7798912825545434,1
 cores.transcode.1,"Cores in use: 1080p to 720p, 1 stream",cores,silo,3.8679633717265607,3.8679633717265607,3.8679633717265607,1
-memory.transcode.1,"Most memory: 1080p to 720p, 1 stream",bytes,emby,365449216,365449216,365449216,1
-memory.transcode.1,"Most memory: 1080p to 720p, 1 stream",bytes,jellyfin,469364736,469364736,469364736,1
-memory.transcode.1,"Most memory: 1080p to 720p, 1 stream",bytes,plex,221417472,221417472,221417472,1
-memory.transcode.1,"Most memory: 1080p to 720p, 1 stream",bytes,pley,328450048,328450048,328450048,1
-memory.transcode.1,"Most memory: 1080p to 720p, 1 stream",bytes,silo,559910912,559910912,559910912,1
+memory.transcode.1,"Peak memory: 1080p to 720p, 1 stream",bytes,emby,365449216,365449216,365449216,1
+memory.transcode.1,"Peak memory: 1080p to 720p, 1 stream",bytes,jellyfin,469364736,469364736,469364736,1
+memory.transcode.1,"Peak memory: 1080p to 720p, 1 stream",bytes,plex,221417472,221417472,221417472,1
+memory.transcode.1,"Peak memory: 1080p to 720p, 1 stream",bytes,pley,328450048,328450048,328450048,1
+memory.transcode.1,"Peak memory: 1080p to 720p, 1 stream",bytes,silo,559910912,559910912,559910912,1
 quality.transcode,Picture quality at 720p,VMAF,emby,87.572184,87.572184,87.572184,1
 quality.transcode,Picture quality at 720p,VMAF,jellyfin,87.991659,87.991659,87.991659,1
 quality.transcode,Picture quality at 720p,VMAF,plex,87.511161,87.511161,87.511161,1
@@ -364,11 +364,11 @@ cores.transcode.2,"Cores in use: 1080p to 720p, 2 streams",cores,jellyfin,3.9619
 cores.transcode.2,"Cores in use: 1080p to 720p, 2 streams",cores,plex,3.9358181633561125,3.9358181633561125,3.9358181633561125,1
 cores.transcode.2,"Cores in use: 1080p to 720p, 2 streams",cores,pley,3.956536156097628,3.956536156097628,3.956536156097628,1
 cores.transcode.2,"Cores in use: 1080p to 720p, 2 streams",cores,silo,3.985749393178133,3.985749393178133,3.985749393178133,1
-memory.transcode.2,"Most memory: 1080p to 720p, 2 streams",bytes,emby,526770176,526770176,526770176,1
-memory.transcode.2,"Most memory: 1080p to 720p, 2 streams",bytes,jellyfin,653942784,653942784,653942784,1
-memory.transcode.2,"Most memory: 1080p to 720p, 2 streams",bytes,plex,384868352,384868352,384868352,1
-memory.transcode.2,"Most memory: 1080p to 720p, 2 streams",bytes,pley,573546496,573546496,573546496,1
-memory.transcode.2,"Most memory: 1080p to 720p, 2 streams",bytes,silo,774701056,774701056,774701056,1
+memory.transcode.2,"Peak memory: 1080p to 720p, 2 streams",bytes,emby,526770176,526770176,526770176,1
+memory.transcode.2,"Peak memory: 1080p to 720p, 2 streams",bytes,jellyfin,653942784,653942784,653942784,1
+memory.transcode.2,"Peak memory: 1080p to 720p, 2 streams",bytes,plex,384868352,384868352,384868352,1
+memory.transcode.2,"Peak memory: 1080p to 720p, 2 streams",bytes,pley,573546496,573546496,573546496,1
+memory.transcode.2,"Peak memory: 1080p to 720p, 2 streams",bytes,silo,774701056,774701056,774701056,1
 speed.hdr.1,"4K HDR to 1080p, 1 stream: speed",x,emby,1.8281534098239505,1.8281534098239505,1.8281534098239505,1
 speed.hdr.1,"4K HDR to 1080p, 1 stream: speed",x,jellyfin,2.895710369548951,2.895710369548951,2.895710369548951,1
 speed.hdr.1,"4K HDR to 1080p, 1 stream: speed",x,plex,2.964305416373966,2.964305416373966,2.964305416373966,1
@@ -384,11 +384,11 @@ cores.hdr.1,"Cores in use: 4K HDR to 1080p, 1 stream",cores,jellyfin,3.888163820
 cores.hdr.1,"Cores in use: 4K HDR to 1080p, 1 stream",cores,plex,3.9146245555330283,3.9146245555330283,3.9146245555330283,1
 cores.hdr.1,"Cores in use: 4K HDR to 1080p, 1 stream",cores,pley,3.7675812284045156,3.7675812284045156,3.7675812284045156,1
 cores.hdr.1,"Cores in use: 4K HDR to 1080p, 1 stream",cores,silo,3.9131059578070055,3.9131059578070055,3.9131059578070055,1
-memory.hdr.1,"Most memory: 4K HDR to 1080p, 1 stream",bytes,emby,850800640,850800640,850800640,1
-memory.hdr.1,"Most memory: 4K HDR to 1080p, 1 stream",bytes,jellyfin,943894528,943894528,943894528,1
-memory.hdr.1,"Most memory: 4K HDR to 1080p, 1 stream",bytes,plex,714190848,714190848,714190848,1
-memory.hdr.1,"Most memory: 4K HDR to 1080p, 1 stream",bytes,pley,751128576,751128576,751128576,1
-memory.hdr.1,"Most memory: 4K HDR to 1080p, 1 stream",bytes,silo,857899008,857899008,857899008,1
+memory.hdr.1,"Peak memory: 4K HDR to 1080p, 1 stream",bytes,emby,850800640,850800640,850800640,1
+memory.hdr.1,"Peak memory: 4K HDR to 1080p, 1 stream",bytes,jellyfin,943894528,943894528,943894528,1
+memory.hdr.1,"Peak memory: 4K HDR to 1080p, 1 stream",bytes,plex,714190848,714190848,714190848,1
+memory.hdr.1,"Peak memory: 4K HDR to 1080p, 1 stream",bytes,pley,751128576,751128576,751128576,1
+memory.hdr.1,"Peak memory: 4K HDR to 1080p, 1 stream",bytes,silo,857899008,857899008,857899008,1
 speed.hdr.2,"4K HDR to 1080p, 2 streams: speed",x,emby,0.9098944271171582,0.9098944271171582,0.9098944271171582,1
 speed.hdr.2,"4K HDR to 1080p, 2 streams: speed",x,jellyfin,1.4428213190088193,1.4428213190088193,1.4428213190088193,1
 speed.hdr.2,"4K HDR to 1080p, 2 streams: speed",x,plex,1.4830087235950062,1.4830087235950062,1.4830087235950062,1
@@ -404,8 +404,8 @@ cores.hdr.2,"Cores in use: 4K HDR to 1080p, 2 streams",cores,jellyfin,3.99300708
 cores.hdr.2,"Cores in use: 4K HDR to 1080p, 2 streams",cores,plex,3.9869775946219717,3.9869775946219717,3.9869775946219717,1
 cores.hdr.2,"Cores in use: 4K HDR to 1080p, 2 streams",cores,pley,3.992142687767759,3.992142687767759,3.992142687767759,1
 cores.hdr.2,"Cores in use: 4K HDR to 1080p, 2 streams",cores,silo,3.990152833365225,3.990152833365225,3.990152833365225,1
-memory.hdr.2,"Most memory: 4K HDR to 1080p, 2 streams",bytes,emby,1498513408,1498513408,1498513408,1
-memory.hdr.2,"Most memory: 4K HDR to 1080p, 2 streams",bytes,jellyfin,1651539968,1651539968,1651539968,1
-memory.hdr.2,"Most memory: 4K HDR to 1080p, 2 streams",bytes,plex,1369395200,1369395200,1369395200,1
-memory.hdr.2,"Most memory: 4K HDR to 1080p, 2 streams",bytes,pley,1374105600,1374105600,1374105600,1
-memory.hdr.2,"Most memory: 4K HDR to 1080p, 2 streams",bytes,silo,1273323520,1273323520,1273323520,1
+memory.hdr.2,"Peak memory: 4K HDR to 1080p, 2 streams",bytes,emby,1498513408,1498513408,1498513408,1
+memory.hdr.2,"Peak memory: 4K HDR to 1080p, 2 streams",bytes,jellyfin,1651539968,1651539968,1651539968,1
+memory.hdr.2,"Peak memory: 4K HDR to 1080p, 2 streams",bytes,plex,1369395200,1369395200,1369395200,1
+memory.hdr.2,"Peak memory: 4K HDR to 1080p, 2 streams",bytes,pley,1374105600,1374105600,1374105600,1
+memory.hdr.2,"Peak memory: 4K HDR to 1080p, 2 streams",bytes,silo,1273323520,1273323520,1273323520,1

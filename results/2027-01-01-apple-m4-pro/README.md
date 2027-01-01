@@ -226,16 +226,16 @@ Streams are loaded as fast as they are made. Speed is how much film the viewer w
 |  | Emby | Jellyfin | Plex | Pley | Silo |
 |---|---|---|---|---|---|
 | Memory at rest | 248 MB | 340 MB | 39 MB | 225 MB | 212 MB |
-| Most memory: the scan | 242 MB | 574 MB | 392 MB | 103 MB | 604 MB |
-| Most memory: many ask for movies | 250 MB | 355 MB | 61 MB | 275 MB | 668 MB |
-| Most memory: many open a movie's page | 246 MB | 361 MB | 48 MB | 261 MB | 646 MB |
-| Most memory: sending a film as it is | 198 MB | 235 MB | 155 MB | 165 MB | 344 MB |
-| Most memory: sound converted, 1 stream | 206 MB | 300 MB | 64 MB | 186 MB | 368 MB |
-| Most memory: sound converted, 4 streams | 231 MB | 454 MB | 84 MB | 221 MB | 440 MB |
-| Most memory: 1080p to 720p, 1 stream | 365 MB | 469 MB | 221 MB | 328 MB | 560 MB |
-| Most memory: 1080p to 720p, 2 streams | 527 MB | 654 MB | 385 MB | 574 MB | 775 MB |
-| Most memory: 4K HDR to 1080p, 1 stream | 851 MB † | 944 MB | 714 MB † | 751 MB | 858 MB |
-| Most memory: 4K HDR to 1080p, 2 streams | 1.50 GB † | 1.65 GB | 1.37 GB † | 1.37 GB | 1.27 GB |
+| Peak memory: the scan | 242 MB | 574 MB | 392 MB | 103 MB | 604 MB |
+| Peak memory: many ask for movies | 250 MB | 355 MB | 61 MB | 275 MB | 668 MB |
+| Peak memory: many open a movie's page | 246 MB | 361 MB | 48 MB | 261 MB | 646 MB |
+| Peak memory: sending a film as it is | 198 MB | 235 MB | 155 MB | 165 MB | 344 MB |
+| Peak memory: sound converted, 1 stream | 206 MB | 300 MB | 64 MB | 186 MB | 368 MB |
+| Peak memory: sound converted, 4 streams | 231 MB | 454 MB | 84 MB | 221 MB | 440 MB |
+| Peak memory: 1080p to 720p, 1 stream | 365 MB | 469 MB | 221 MB | 328 MB | 560 MB |
+| Peak memory: 1080p to 720p, 2 streams | 527 MB | 654 MB | 385 MB | 574 MB | 775 MB |
+| Peak memory: 4K HDR to 1080p, 1 stream | 851 MB † | 944 MB | 714 MB † | 751 MB | 858 MB |
+| Peak memory: 4K HDR to 1080p, 2 streams | 1.50 GB † | 1.65 GB | 1.37 GB † | 1.37 GB | 1.27 GB |
 | Processor at rest | 0.1% | 0.1% | 0.6% | 0.2% | 1.6% |
 | Cores in use: the scan | 1.68 | 1.47 | 1.39 | 2.52 | 2.23 |
 | Cores in use: many ask for movies | 3.05 | 3.46 | 3.57 | 2.66 | 3.67 |
