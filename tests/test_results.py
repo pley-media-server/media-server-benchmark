@@ -275,10 +275,10 @@ class Runs(unittest.TestCase):
 
 
 class Shared(unittest.TestCase):
-    def test_pley_is_linked_at_the_top_and_at_the_foot(self):
+    def test_pley_is_linked_at_the_foot_alone(self):
         for home in ("", "./"):
-            for part in (pages.header(home, "somebody/bench"), pages.footer(home, "somebody/bench", "master")):
-                self.assertEqual(part.count("href='https://pley.media'"), 1)
+            self.assertNotIn("pley.media", pages.header(home, "somebody/bench"))
+            self.assertEqual(pages.footer(home, "somebody/bench", "master").count("href='https://pley.media'"), 1)
 
     def test_links_to_github_open_in_a_new_tab(self):
         with tempfile.TemporaryDirectory() as folder:

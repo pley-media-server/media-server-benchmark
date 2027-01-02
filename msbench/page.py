@@ -28,9 +28,6 @@ def web(name):
 with open(f"{os.path.dirname(HERE)}/docs/images/logo.svg") as drawing:
     LOGO = re.sub(r" role=\"img\" aria-label=\"[^\"]*\"", " aria-hidden='true'", drawing.read().strip())
 PLEY = "https://pley.media"
-PLEYS = ("<svg viewBox='0 0 64 64' aria-hidden='true'><defs><linearGradient id='pley' x1='12' y1='15' x2='34' y2='49' gradientUnits='userSpaceOnUse'><stop stop-color='#bae6fd'/><stop offset='1' stop-color='#38bdf8'/></linearGradient></defs>"
-         "<g transform='translate(-16 -16) scale(1.5)'><path fill='#0369a1' d='M46 21.5h3a3 3 0 0 1 3 3v15a3 3 0 0 1-3 3h-3z'/><path fill='#0284c7' d='M36 18.5h4.5a3.5 3.5 0 0 1 3.5 3.5v20a3.5 3.5 0 0 1-3.5 3.5H36z'/>"
-         "<path fill='url(#pley)' fill-rule='evenodd' d='M16 15.5h14a4 4 0 0 1 4 4v25a4 4 0 0 1-4 4H16a4 4 0 0 1-4-4v-25a4 4 0 0 1 4-4zM19 27v10a1 1 0 0 0 1.51.86l8.5-5a1 1 0 0 0 0-1.72l-8.5-5A1 1 0 0 0 19 27z'/></g></svg>")
 ICON = f"data:image/svg+xml,{urllib.parse.quote(LOGO)}"
 FONTS = (("Geist", "geist", "100 900", "normal"), ("Instrument Serif", "instrument-serif-italic", "400", "italic"), ("Geist Mono", "geist-mono", "100 900", "normal"))
 CHEVRON = "<svg viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round' aria-hidden='true'><path d='{}'/></svg>"
@@ -72,7 +69,7 @@ def header(home, repository):
     links = "".join(f"<a href='{text(home)}#{place}'>{name}</a>" for place, name in (("results", "Results"), ("fair", "How it works"))) if home else ""
     return (f"<header class='bar-top'><div class='wide'><a class='brand' href='{text(home or SITE)}'>{LOGO}Media Server Benchmark</a>"
             + (f"<nav aria-label='Main'>{links}</nav>" if home else "")
-            + f"<div class='tools'><a class='tool pley' href='{PLEY}' aria-label='Pley'>{PLEYS}<span>Pley</span></a><a class='tool' href='https://github.com/{text(repository)}' target='_blank' rel='noopener' aria-label='GitHub'>{GITHUB}</a>"
+            + f"<div class='tools'><a class='tool' href='https://github.com/{text(repository)}' target='_blank' rel='noopener' aria-label='GitHub'>{GITHUB}</a>"
             f"<button class='tool theme' type='button' aria-label='Light or dark'>{THEME}</button>"
             + (f"<a class='button other small' href='{text(home)}#run'>Run it yourself</a>" if home else "") + "</div></div></header>")
 
