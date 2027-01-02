@@ -1,5 +1,6 @@
 """The website of all shared results: ./bench site. GitHub Pages serves it, and it opens from a folder as well."""
 
+import hashlib
 import json
 import os
 import re
@@ -7,7 +8,7 @@ import shutil
 
 from . import charts, page as pages, report
 from .measures import better, measure
-from .page import BRANCH, FIRST, HERE, ICON, REPOSITORY, RIGHT, listed, look, page, short as brief, text, web
+from .page import BRANCH, FIRST, HERE, ICON, REPOSITORY, RIGHT, day, listed, look, page, short as brief, text, web
 from .results import Results, figure, rate, size
 from .share import RESULTS, ShareError, shared
 from .tests import described
@@ -23,6 +24,8 @@ FILES = {"results.csv": "CSV", "summary.json": "JSON", "results.jsonl": "Raw dat
 """What is beside each report, by what its link is called."""
 ASSETS = ("geist.woff2", "geist-mono.woff2", "instrument-serif-italic.woff2", "OFL.txt", "sky.webp")
 """What the pages have beside them, from the folder web."""
+SOCIAL = f"{os.path.dirname(HERE)}/docs/images/social.jpg"
+"""The picture that a link to the site has in a chat."""
 NUMBERS = ("width", "height", "channels", "kbps", "count", "want", "looked_at", "unread", "streams", "others", "beside", "disk")
 MARK = ".made-by-bench"
 """A file that says that a folder is a site of ours, which can be made anew."""
@@ -54,9 +57,9 @@ def build(target, results=RESULTS, url="", repository="", branch=""):
     os.makedirs(f"{target}/assets")
     for name in ASSETS:
         shutil.copy(f"{HERE}/web/{name}", f"{target}/assets")
-    shutil.copy(f"{os.path.dirname(HERE)}/docs/images/social.jpg", f"{target}/social.jpg")
+    shutil.copy(SOCIAL, f"{target}/social.jpg")
     for name, value in {
-        "address": ADDRESS, "icon": ICON, "first": FIRST, "look": look("home.css", "assets/"), "social": social(url), "right": RIGHT,
+        "address": ADDRESS, "icon": ICON, "first": FIRST, "look": look("home.css", "assets/"), "social": social(url, "How fast is your media server?", "Emby, Jellyfin, Plex, Pley and Silo compared"), "right": RIGHT,
         "header": pages.header("./", repository), "footer": pages.footer("./", repository, branch), "script": web("base.js") + web("home.js"),
         "repository": text(f"https://github.com/{repository}"), "branch": text(branch), "folder": text(repository.split("/")[-1]),
         "links": "".join(f"<li><a class='link' href='{text(result['page'])}'>{text(result['computer'])}, {text(result['date'])}, {text(result['library'])}</a></li>" for result in said),
@@ -68,10 +71,16 @@ def build(target, results=RESULTS, url="", repository="", branch=""):
     return len(said)
 
 
-def social(url):
-    """The picture that a link to the site has in a chat. It has to be a whole address."""
-    return (f'<meta property="og:image" content="{text(url)}/social.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:url" content="{text(url)}/">'
-            '<meta name="twitter:card" content="summary_large_image">') if url else ""
+def social(url, title, says, path=""):
+    """What a link to a page looks like in a chat. The picture has to be a whole address, and has a new one when it changes, as chats keep the old."""
+    said = {"og:type": "website", "og:site_name": "Media Server Benchmark", "og:title": title, "og:description": says}
+    if url:
+        with open(SOCIAL, "rb") as file:
+            picture = f"{url}/social.jpg?{hashlib.sha256(file.read()).hexdigest()[:8]}"
+        said |= {"og:url": f"{url}/{path}", "og:image": picture, "og:image:type": "image/jpeg", "og:image:width": "1200", "og:image:height": "630",
+                 "og:image:alt": "How fast is your media server? Emby, Jellyfin, Plex, Pley and Silo compared"}
+    return "".join(f'<meta property="{name}" content="{text(value)}">' for name, value in said.items()) + (
+        '<meta name="twitter:card" content="summary_large_image">' if url else "")
 
 
 def entry(name, folder, target, url, repository, branch):
@@ -86,17 +95,18 @@ def entry(name, folder, target, url, repository, branch):
     # Made from the measurements, and not copied: whoever sent a result could have put anything into its page.
     os.remove(report.write(target))
     said, facts = results.environment, results.facts()
-    title = f"{', '.join(results.servers.values())} on {said['processor']}"
+    library, rounds = facts["Library"].replace(" generated", ""), said["config"]["rounds"]
+    title = listed(results.servers.values()) + (" compared" if len(results.servers) > 1 else "")
+    about = f"{said['processor']}, {library}, {rounds} {'round' if rounds == 1 else 'rounds'}. {day(said['date'])}"
     made = page(results, "../../", FILES.items(), repository, branch).replace("</title>", "</title>" + ADDRESS + (
-        f'<meta property="og:title" content="{text(title)}"><meta property="og:description" content="Media Server Benchmark, {text(said["date"])}">'
-        + social(url).replace(f'{text(url)}/">', f'{text(url)}/results/{name}/">') if url else ""), 1)
+        f'<meta name="description" content="{text(title)}: {text(about)}">' + social(url, title, about, f"results/{name}/")), 1)
     with open(f"{target}/index.html", "w") as file:
         file.write(made)
     limits = said["config"]["limits"]
     return {
         "page": f"results/{name}/", "date": said["date"], "started": str(said.get("started", "")), "computer": said["processor"], "system": said["host"],
-        "cores": limits["cpus"], "memory": size(limits["memory"]), "library": facts["Library"].replace(" generated", ""),
-        "rounds": said["config"]["rounds"], "tests": described(results.tests()), "note": said.get("note", ""),
+        "cores": limits["cpus"], "memory": size(limits["memory"]), "library": library,
+        "rounds": rounds, "tests": described(results.tests()), "note": said.get("note", ""),
         "servers": [{"key": key, "name": server, "kind": said["servers"][key]["name"], "type": said["servers"][key]["type"],
                      "version": brief(results.version(key)), "color": charts.place(results, key)} for key, server in results.servers.items()],
         "figures": {name: {key: bar(results, name, key) for key in results.servers if results.median(name, key) is not None}

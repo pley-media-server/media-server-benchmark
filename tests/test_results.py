@@ -500,7 +500,9 @@ class Site(unittest.TestCase):
     def test_links_name_the_repository_and_the_address(self):
         files = self.build(("2030-01-01-a", list(everything("plex")), {}), url="https://someone.github.io/fork/", repository="someone/fork", branch="main")
         self.assertIn("https://github.com/someone/fork/blob/main/docs/METHODOLOGY.md", files["index.html"])
-        self.assertIn('content="https://someone.github.io/fork/social.jpg"', files["index.html"])
+        for file in ("index.html", "results/2030-01-01-a/index.html"):
+            self.assertRegex(files[file], r'property="og:image" content="https://someone\.github\.io/fork/social\.jpg\?[0-9a-f]{8}"')
+            self.assertEqual([files[file].count(f'property="og:{name}"') for name in ("title", "description", "url", "image")], [1, 1, 1, 1])
         self.assertIn('content="https://someone.github.io/fork/results/2030-01-01-a/"', files["results/2030-01-01-a/index.html"])
 
     def test_a_result_cant_put_code_into_it(self):
