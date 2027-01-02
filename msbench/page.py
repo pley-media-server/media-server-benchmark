@@ -1,5 +1,6 @@
-"""The report as one page that needs nothing else: report.html."""
+"""The report as one page that needs nothing else: report.html. And what the website's pages have in common with it."""
 
+import base64
 import html
 import json
 import os
@@ -7,51 +8,146 @@ import re
 import urllib.parse
 
 from . import charts
-from .measures import PLAY_NAMES, SECTIONS, measure, shown
+from . import measures
+from .measures import PLAY_NAMES, PLAYS, SECTIONS, measure, shown
 from .method import NOT_COVERED, RULES, TESTS
-from .results import figure, size
+from .player import KINDS
+from .results import figure, rate, size
 
+HERE = os.path.dirname(os.path.abspath(__file__))
+REPOSITORY, BRANCH = "pley-media-server/media-server-benchmark", "master"
+SITE = "https://pley-media-server.github.io/media-server-benchmark/"
 text = html.escape
-with open(f"{os.path.dirname(os.path.dirname(os.path.abspath(__file__)))}/docs/images/logo.svg") as drawing:
-    LOGO = drawing.read().strip()
+
+
+def web(name):
+    with open(f"{HERE}/web/{name}") as file:
+        return file.read().strip()
+
+
+with open(f"{os.path.dirname(HERE)}/docs/images/logo.svg") as drawing:
+    LOGO = re.sub(r" role=\"img\" aria-label=\"[^\"]*\"", " aria-hidden='true'", drawing.read().strip())
 ICON = f"data:image/svg+xml,{urllib.parse.quote(LOGO)}"
+FONTS = (("Geist", "geist", "100 900", "normal"), ("Instrument Serif", "instrument-serif-italic", "400", "italic"), ("Geist Mono", "geist-mono", "100 900", "normal"))
+CHEVRON = "<svg viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round' aria-hidden='true'><path d='{}'/></svg>"
+DOWN, LEFT, RIGHT = (CHEVRON.format(path) for path in ("m6 9 6 6 6-6", "M19 12H5m7-7-7 7 7 7", "M5 12h14m-7-7 7 7-7 7"))
+GITHUB = ("<svg viewBox='0 0 24 24' fill='currentColor' aria-hidden='true'><path d='M12 .3a12 12 0 0 0-3.8 23.4c.6.1.8-.3.8-.6v-2c-3.3.7-4-1.6-4-1.6-.6-1.4-1.4-1.8-1.4-1.8-1"
+          "-.7.1-.7.1-.7 1.2 0 1.9 1.2 1.9 1.2 1 1.8 2.8 1.3 3.5 1 0-.8.4-1.3.7-1.6-2.7-.3-5.5-1.3-5.5-6 0-1.2.5-2.3 1.3-3.1-.2-.4-.6-1.6 0-3.2 0 0 1-.3 3.4 1.2a11.5 11.5 0 0 1 6 0c2.3-1.5 "
+          "3.3-1.2 3.3-1.2.6 1.6.2 2.8 0 3.2.9.8 1.3 1.9 1.3 3.2 0 4.6-2.8 5.6-5.5 5.9.5.4.9 1 .9 2.2v3.3c0 .3.1.7.8.6A12 12 0 0 0 12 .3'/></svg>")
+THEME = ("<svg class='sun' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' aria-hidden='true'><circle cx='12' cy='12' r='4'/>"
+         "<path d='M12 2v2m0 16v2M4.9 4.9l1.4 1.4m11.4 11.4 1.4 1.4M2 12h2m16 0h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4'/></svg>"
+         "<svg class='moon' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linejoin='round' aria-hidden='true'><path d='M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z'/></svg>")
+CALLED = {"h264": "H.264", "hevc": "HEVC", "av1": "AV1", "aac": "AAC", "ac3": "AC-3", "eac3": "E-AC-3", "mp3": "MP3"}
+SOUND = {1: "mono", 2: "stereo", 6: "5.1"}
+"""What people call a stream's codecs and channels."""
+FIRST = ("<script>document.documentElement.classList.add('js');"
+         "try{if(localStorage.getItem('msb.theme')==='midday')document.documentElement.dataset.theme='midday'}catch{}</script>")
+"""Before anything is drawn, so that nothing jumps or changes its color."""
 
 
-def page(results, home="", files=()):
+# What every page has
+
+def look(more, assets=""):
+    """The style sheet. The site's pages have the typefaces and the sky beside them, in `assets`. A report has them in itself, and
+    a plain sky."""
+    css = "".join(f"@font-face{{font-family:\"{family}\";font-style:{style};font-weight:{weight};font-display:swap;src:url({source(file, assets)}) format(\"woff2\")}}"
+                  for family, file, weight, style in FONTS if assets or file != "geist-mono")
+    sky = f".sky{{background:url({assets}sky.webp) top/cover}}" if assets else ""
+    return f"<style>{css}{web('style.css')}{web(more)}{sky}:root{{{palette(1)}}}[data-theme=midday]{{{palette(0)}}}</style>"
+
+
+def source(name, assets):
+    if assets:
+        return f"{assets}{name}.woff2"
+    with open(f"{HERE}/web/{name}.woff2", "rb") as file:
+        return f"data:font/woff2;base64,{base64.b64encode(file.read()).decode()}"
+
+
+def header(home, repository):
+    """The bar at the top. A report that somebody has on their disk, which has no `home`, names the website."""
+    links = "".join(f"<a href='{text(home)}#{place}'>{name}</a>" for place, name in (("results", "Results"), ("fair", "How it works"))) if home else ""
+    return (f"<header class='bar-top'><div class='wide'><a class='brand' href='{text(home or SITE)}'>{LOGO}Media Server Benchmark</a>"
+            + (f"<nav aria-label='Main'>{links}</nav>" if home else "")
+            + f"<div class='tools'><a class='tool' href='https://github.com/{text(repository)}' aria-label='GitHub'>{GITHUB}</a>"
+            f"<button class='tool theme' type='button' aria-label='Light or dark'>{THEME}</button>"
+            + (f"<a class='button other small' href='{text(home)}#run'>Run it yourself</a>" if home else "") + "</div></div></header>")
+
+
+def footer(home, repository, branch):
+    code = f"https://github.com/{text(repository)}"
+    return (f"<footer><div class='wide'><a class='brand' href='{text(home or SITE)}'>{LOGO}Media Server Benchmark</a><a href='{code}'>GitHub</a>"
+            f"<a href='{code}/blob/{text(branch)}/docs/METHODOLOGY.md'>Methodology</a><a href='{code}/blob/{text(branch)}/LICENSE'>License</a>"
+            f"<a href='{code}/issues'>Report a problem</a><p>A framework for benchmarking media servers. Free software under the AGPL-3.0.</p></div></footer>")
+
+
+def palette(theme):
+    """The servers' colors, those of their edges and of a tick on them, as the style sheet has them: 0 for the light theme, 1 for the dark one."""
+    return "".join(f"--s{number}:{pair[theme]};--e{number}:{charts.edge(pair[theme])};--t{number}:{'#05070a' if theme or pair[theme] in charts.PALE else '#fff'};" for number, pair in enumerate(charts.COLORS))
+
+
+# The report
+
+def page(results, home="", files=(), repository=REPOSITORY, branch=BRANCH):
     """The report. On the site, `home` is where the list of all results is, and `files` are those beside it."""
-    said, servers = results.environment, results.servers
-    limits, rounds = said["config"]["limits"], said["config"]["rounds"]
-    light, dark = palette(0), palette(1)
-    sections = [section for section in SECTIONS if results.names(section)]
-    top = (
-        "<header><div class='in'>"
-        + (f"<a class='brand' href='{text(home)}'>{LOGO}Media Server Benchmark</a>" if home else f"<p class='brand'>{LOGO}Media Server Benchmark</p>")
-        + (f"<p class='ways'><a href='{text(home)}#results'>← All results</a>"
-           + "".join(f"<a href='{text(name)}'>{text(says)}</a>" for name, says in files) + "</p>" if home else "")
-        + f"<h1>{text(listed(servers.values()))}</h1><p class='lead'>{'On the same computer, each' if len(servers) > 1 else 'Measured'} with "
-        f"{text(str(limits['cpus']))} cores and {text(size(limits['memory']))} of memory, in {rounds} round{'s' if rounds != 1 else ''}. "
-        f"{text(said['processor'])}, {text(said['date'])}.</p>"
-        f"<p class='ran'><code>{text(results.facts()['Command'])}</code><span>{text(results.facts()['Benchmark'])}</span></p>"
-        "</div></header><nav><div class='in'>"
-        + "".join(f"<a href='#{name.lower().split()[-1]}'>{name}</a>" for name in ("At a glance", *sections))
-        + "<a href='#figures'>Every figure</a><a href='#method'>How it was measured</a></div></nav>")
-    body = [
-        "<p class='servers'>" + "".join(f"<span>{dot(results, key)}{text(name)} <small>{text(results.version(key))}</small></span>"
-                                        for key, name in servers.items()) + "</p>",
-        "<h2 id='glance'>At a glance</h2>" + cards(results, results.headline()) if results.headline() else "",
-        curve(results),
+    about_it, servers = results.environment, results.servers
+    sections = [
+        ("overview", "Overview", overview(results)),
+        *((section.lower(), section, part(results, section)) for section in SECTIONS if results.names(section)),
+        ("streams", "What was sent", sent(results)), ("servers", "About the servers", about(results)), ("run", "About this run", run(results)),
+        ("methodology", "Methodology", method(results, repository, branch)),
     ]
-    for section, says in SECTIONS.items():
-        names = results.names(section)
-        if names:
-            body.append(f"<h2 id='{section.lower()}'>{section}</h2><p>{text(says)}</p>{caveats(section)}{cards(results, names)}")
-            if section == "Transcoding":
-                body.append(frames(results))
-    body += [sent(results), every_figure(results), versions(results), method(results)]
-    return (f"<!DOCTYPE html><html lang='en'><meta charset='utf-8'><meta name='viewport' content='width=device-width'>"
-            f"<title>Media Server Benchmark, {text(said['date'])}</title><link rel='icon' href='{ICON}'>"
-            f"<style>:root{{{light}}}@media(prefers-color-scheme:dark){{:root{{{dark}}}}}{STYLE}</style>"
-            f"{top}<main>{''.join(body)}</main><script>{SCRIPT}</script></html>")
+    sections = [(name, title, body) for name, title, body in sections if body]
+    content = "".join(f"<section class='part' id='{name}'><h2>{title}</h2>{body}</section>" for name, title, body in sections)
+    names = max(4.5, min(9, .5 * max(map(len, servers.values())) + 1))
+    return (f"<!DOCTYPE html><html lang='en'><head><meta charset='utf-8'><meta name='viewport' content='width=device-width,initial-scale=1'>"
+            f"<title>{text(listed(servers.values()))}: Media Server Benchmark</title><link rel='icon' href='{ICON}'>{FIRST}{look('report.css', f'{home}assets/' if home else '')}</head>"
+            f"<body style='--names:{names}rem'>{header(home, repository)}<main>{top(results, home, files)}<div class='wide split'>{rail(results, sections)}<div>{content}</div></div></main>"
+            f"{footer(home, repository, branch)}<script>{web('base.js')}{web('report.js')}</script></body></html>")
+
+
+def top(results, home, files):
+    about_it, servers = results.environment, results.servers
+    limits, rounds = about_it["config"]["limits"], about_it["config"]["rounds"]
+    each = f"{text(str(limits['cpus']))} processor cores and {text(size(limits['memory']))} of memory"
+    facts = {
+        "Processor": about_it["processor"], "Library": results.facts()["Library"].replace(" generated", ""), "Rounds": str(rounds),
+        "For each server": f"{limits['cpus']} cores, {size(limits['memory'])}", "Duration": shown(about_it["minutes"] * 60, "s").removesuffix(" 0 s") if about_it.get("minutes") else "",
+    }
+    return (
+        "<div class='top low'><div class='sky' aria-hidden='true'></div><div class='wide title'>"
+        + (f"<a class='back' href='{text(home)}#results'>{LEFT}All results</a>" if home else "")
+        + f"<h1>{text(listed(servers.values()))}{' <em>side by side</em>' if len(servers) > 1 else ''}</h1>"
+        f"<p class='lede'>Measured on {text(day(about_it['date']))}. "
+        + (f"All servers ran on the same computer, one at a time, each with {each}." if len(servers) > 1 else f"It ran with {each}.") + "</p>"
+        + (f"<p class='said'>{text(about_it['note'])}</p>" if about_it.get("note") else "")
+        + "<dl class='facts card'>" + "".join(f"<div><dt>{name}</dt><dd>{text(value)}</dd></div>" for name, value in facts.items() if value) + "</dl>"
+        f"<div class='ran'><code>{text(results.facts()['Command'])}</code><span>Benchmark {text(results.benchmark())}</span>"
+        + ("<span class='files'>" + "".join(f"<a class='link' href='{text(name)}'>{text(says)}</a>" for name, says in files) + "</span>" if files else "")
+        + "</div></div></div>")
+
+
+def rail(results, sections):
+    """Which servers are shown, and where the reader is."""
+    return ("<aside class='rail'><label class='jump'><select aria-label='Go to a section'>" + "".join(f"<option>{title}</option>" for _, title, _ in sections)
+            + "</select></label><div class='filter'><p class='label'><span>Show servers</span><button type='button' class='all' hidden>Show all</button></p>"
+            "<div class='chips' role='group' aria-label='Servers to show'>" + "".join(
+                f"<button type='button' class='chip' aria-pressed='true' data-toggle='{text(key)}'>{dot(results, key)}{text(name)}<small>{text(short(results.version(key)))}</small></button>"
+                for key, name in results.servers.items())
+            + "</div></div><nav aria-label='On this page'>" + "".join(f"<a href='#{name}'>{title}</a>" for name, title, _ in sections) + "</nav></aside>")
+
+
+def short(version):
+    """A version without the code of its commit."""
+    return re.sub(r"-[0-9a-f]{8,}$", "", version)
+
+
+def day(date):
+    """ "2027-01-01" as people write it."""
+    found = re.fullmatch(r"(\d{4})-(\d\d)-(\d\d)", date)
+    if not found or not 1 <= int(found[2]) <= 12:
+        return date
+    months = "January February March April May June July August September October November December".split()
+    return f"{months[int(found[2]) - 1]} {int(found[3])}, {found[1]}"
 
 
 def listed(words):
@@ -59,192 +155,244 @@ def listed(words):
     return " and ".join(filter(None, (", ".join(words[:-1]), words[-1])))
 
 
-def palette(theme):
-    """The servers' colors and those of their edges, as the style sheet has them."""
-    return "".join(f"--s{number}:{pair[theme]};--e{number}:{charts.edge(pair[theme])};" for number, pair in enumerate(charts.COLORS))
-
-
 def paint(results, key):
     return f"background-color:var(--s{charts.place(results, key)});box-shadow:inset 0 0 0 1px var(--e{charts.place(results, key)})"
 
 
 def dot(results, key):
-    return f"<i style='{paint(results, key)}'></i>"
+    return f"<i class='dot' style='{paint(results, key)};--tick:var(--t{charts.place(results, key)})'></i>"
 
 
-def cards(results, names):
-    """A card for each measure. Those that were taken for 1, 2 and 4 streams share one."""
-    done, out = set(), []
+def marked(results, name, key):
+    return f"<span class='mark'>{mark}</span>" if (mark := results.mark(name, key).strip()) else ""
+
+
+def better(what):
+    return f"<span class='together'>{said}</span>" if (said := measures.better(what)) else ""
+
+
+# Its parts
+
+def overview(results):
+    """One or two figures from each area, in one table with a small bar under each."""
+    names = results.headline()
+    if not names:
+        return ""
+    rows = []
     for name in names:
-        family = re.sub(r"\.\d+$", "", name)
-        if family not in done:
-            done.add(family)
-            out.append(card(results, [other for other in names if re.sub(r"\.\d+$", "", other) == family]))
-    return f"<div class='cards'>{''.join(out)}</div>"
+        what, cells = measure(name), ""
+        full, most = scale(results, name)
+        for key in results.servers:
+            median = results.median(name, key)
+            if median is None:
+                cells += f"<td data-server='{text(key)}' data-name='{text(results.servers[key])}' class='none'><b>No result</b></td>"
+                continue
+            cells += (f"<td data-server='{text(key)}' data-name='{text(results.servers[key])}' data-figures='{median} {median} {median}' style='--at:{median / most:.4f}'>"
+                      f"<b>{figure(results, name, key)[0]}{marked(results, name, key)}</b><span class='mini'><i style='{paint(results, key)}'></i></span>"
+                      + (f"<small>{took}</small>" if (took := rate(results, name, key)) else "") + "</td>")
+        rows.append(f"<tr data-chart{full}><th scope='row'>{text(what.title)}<small>{better(what)}</small></th>{cells}</tr>")
+    once = results.environment["config"]["rounds"] == 1
+    return (f"<p class='lede'>A few numbers from every area, {'measured in a single round, so only large differences mean something' if once else 'each the median of all rounds'}. "
+            "The sections below have the rest.</p><div class='cards'><div class='card full over'><table><thead><tr><th></th>"
+            + "".join(f"<th scope='col' data-server='{text(key)}'>{text(name)}</th>" for key, name in results.servers.items())
+            + f"</tr></thead><tbody>{''.join(rows)}</tbody></table></div></div>{said(results, results.footnotes(names))}{key_to(results)}")
 
 
-def card(results, names):
-    """A bar for each server: its median, and how far its figures were apart. One that can't be compared is hatched."""
-    what, several = measure(names[0]), len(names) > 1
-    every = [(results.median(name, key), results.spread(name, key)) for name in names for key in results.servers]
-    highest = max([spread[1] if spread else median for median, spread in every if median is not None], default=0) or 1
+def key_to(results):
+    """What the marks in the charts are."""
+    figures = [(name, key) for name in results.values for key in results.servers if results.median(name, key) is not None]
+    marks = [f"<li>{sign}{text(says)}</li>" for sign, says, used in (
+        ("<i class='sign'></i>", "From the lowest to the highest result", any(results.spread(*one) for one in figures)),
+        ("<i class='sign odd'></i>", "† Other work than the rest did, so don't compare it", any(results.odd(*one) for one in figures)),
+        ("", "* Has a note below the chart", any("*" in results.mark(*one) for one in figures))) if used]
+    return f"<div class='key'><h3>In the charts</h3><ul>{''.join(marks)}</ul></div>" if marks else ""
+
+
+def said(results, footnotes):
+    """What the marks of figures mean."""
+    return "".join(f"<p class='foot' data-servers='{text(' '.join(keys))}'>{mark} {text(listed(results.servers[key] for key in keys))}: {text(why)}.</p>"
+                   for mark, keys, why in footnotes)
+
+
+def scale(results, name):
+    """What the longest bar stands for. VMAF's 100 is the original itself."""
+    return (" data-full='100'", 100) if measure(name).unit == "VMAF" else ("", results.most(name) or 1)
+
+
+def views(results, section):
+    """What the section shows: {what one can pick: (a line about it, its measures)}, and below that {title: measures}."""
+    names = results.names(section)
+    counts = sorted({int(name.split(".")[-1]) for name in names if name.startswith(("speed.", "cost."))})
+    many = {count: f"{count} stream{'s' if count > 1 else ''}" for count in counts}
+    used = {play: [name for name in names if re.fullmatch(rf"(memory|cores)\.{play}\.{first}", name)]
+            for play in PLAY_NAMES if (first := min((int(name.split(".")[-1]) for name in names if name.startswith(f"memory.{play}.")), default=0))}
+    picks, below = {
+        "Startup": ({}, {"": ["startup.fresh", "startup.again", "startup.library", "startup.plays"]}),
+        "Library": ({}, {"": ["scan.done", "scan.quiet", "rescan.done", "add.read", "scan.cpu", "rescan.cpu"]}),
+        "Browsing": ({
+            "One person": ("One page at a time, while the server does nothing else.",
+                           ["browse.home", "browse.grid", "browse.detail", "browse.episodes", "browse.search", "browse.grid_deep", "posters.first", "posters.again"]),
+            "While transcoding": ("One page at a time, while the server transcodes two movies.", ["busy.grid", "busy.detail"]),
+            "Many at once": ("Many connections that all ask for pages without a break.", ["load.grid", "load.detail", "load.cpu.grid", "load.cpu.detail"]),
+        }, {}),
+        "Playback": ({title: (KINDS[play].says, [f"{what}.{play}" for what in PLAYS]) for play, title in PLAY_NAMES.items()}, {}),
+        "Streaming": ({"Original file": (KINDS["direct"].says, ["direct.rate", "direct.cpu"]),
+                       **{f"Sound converted, {many[count]}": (KINDS["remux"].says, [f"speed.remux.{count}", f"cost.remux.{count}"]) for count in counts}}, {}),
+        "Transcoding": ({many[count].capitalize(): (f"{many[count].capitalize()} at the same time." if count > 1 else "One stream, with the processor to itself.", [
+            f"{what}.{play}.{count}" for what in ("speed", "cost") for play in ("transcode", "hdr")]) for count in counts},
+            {"Picture quality": ["quality.transcode", "quality.low"]}),
+        "Resources": ({
+            "At rest": ("While nobody uses the server.", ["idle.memory", "idle.cpu"]),
+            "Scan": ("The first scan of the library.", ["scan.memory", "use.cores.scan"]),
+            "Browsing": ("Many connections that all ask for lists of movies.", ["use.memory.grid", "use.cores.grid"]),
+            "Original file": ("Several viewers download a movie as it is.", ["use.memory.direct", "use.cores.direct"]),
+            **{{"remux": "Sound converted", "transcode": "1080p", "hdr": "4K HDR"}[play]: (KINDS[play].says, its) for play, its in used.items()},
+        }, {"On disk": ["disk.data", "disk.image", "scan.read", "scan.written"]}),
+    }[section]
+    return ({pick: (says, its) for pick, (says, wanted) in picks.items() if (its := [name for name in wanted if name in names])},
+            {title: its for title, wanted in below.items() if (its := [name for name in wanted if name in names])})
+
+
+def part(results, section):
+    """A section: its charts, all its numbers, and how they were measured."""
+    picks, below = views(results, section)
+    out = f"<p class='lede'>{text(SECTIONS[section])}</p>"
+    if section == "Library":
+        out += curve(results)
+    if picks:
+        name = section.lower()
+        out += f"<div class='tabs' role='tablist' aria-label='{section}'>" + "".join(
+            f"<button type='button' role='tab' id='{name}-tab-{number}' aria-controls='{name}-{number}' aria-selected='{'false' if number else 'true'}' tabindex='{-1 if number else 0}'>{text(pick)}</button>"
+            for number, pick in enumerate(picks)) + "</div>"
+        for number, (pick, (says, names)) in enumerate(picks.items()):
+            out += (f"<div class='panel{'' if number else ' on'}' role='tabpanel' id='{name}-{number}' aria-labelledby='{name}-tab-{number}' data-name='{text(pick)}'>"
+                    f"<p class='about'>{text(says)}</p>{cards(results, names, True)}</div>")
+    for title, names in below.items():
+        out += (f"<h3 class='sub'>{title}</h3>" if title else "") + cards(results, names)
+    if section == "Transcoding":
+        out += frames(results)
+    return out + f"<div class='more'>{numbers(results, section)}{explained(section)}</div>"
+
+
+def cards(results, names, brief=False):
+    """Their charts. What has to be said of one stands in it, and what has to be said of several once below them."""
+    several = [note for note in results.footnotes(names) if sum(note[2] in [why for *_, why in results.footnotes([name])] for name in names) > 1]
+    return (f"<div class='cards'>{''.join(card(results, name, brief, [note[2] for note in several]) for name in names)}</div>"
+            + (f"<div class='below'>{said(results, several)}</div>" if several else ""))
+
+
+def card(results, name, brief=False, elsewhere=()):
+    """A bar for each server: its median, and how far its figures were apart. One that can't be compared is striped."""
+    what, (full, most) = measure(name), scale(results, name)
     rows = []
     for key, server in results.servers.items():
-        for number, name in enumerate(names):
-            median, spread = results.median(name, key), results.spread(name, key)
-            head = f"<th>{text(server)}" if not number else "<th>"
-            count = f"<small class='count'>{name.split('.')[-1]}</small>" if several else ""
-            if median is None:
-                rows.append(f"<tr>{head}<td>{count}<td class='none'>no result")
-                continue
-            odd = results.odd(name, key)
-            whisker = (f"<u style='left:{spread[0] / highest * 100:.1f}%;width:{(spread[1] - spread[0]) / highest * 100:.1f}%'></u>"
-                       if spread else "")
-            value, apart = figure(results, name, key)
-            rows.append(
-                f"<tr>{head}<td>{count}<div class='bar'><div class='{'odd' if odd else ''}' style='width:"
-                f"{max(0.5, median / highest * 100):.1f}%;{paint(results, key)}'></div>{whisker}</div>"
-                f"<td><b>{value}</b>{results.mark(name, key)}" + (f"<small>{apart}{f', {spread[2]} times' if spread else ''}</small>" if apart else ""))
-    title = re.sub(r", \d+ streams?", "", what.title) if several else what.title
-    better = "More is better." if what.more_is_better else "Less is better."
-    counts = f" For {listed(name.split('.')[-1] for name in names)} streams at once." if several else ""
-    foot = "".join(f"<p class='foot'>{mark} {text(listed(servers))}: {text(why)}.</p>" for mark, servers, why in results.footnotes(names))
-    return (f"<section class='card{' several' if several else ''}'><h3>{text(title)}</h3><p>{text(what.says)}{counts} {better}</p>"
-            f"<table>{''.join(rows)}</table>{foot}</section>")
+        median, spread = results.median(name, key), results.spread(name, key)
+        head = f"<span class='name' title='{text(server)}'>{text(server)}</span>"
+        if median is None:
+            rows.append(f"<li data-server='{text(key)}'>{head}<span class='none'>No result</span></li>")
+            continue
+        low, high = spread[:2] if spread else (median, median)
+        value, apart = figure(results, name, key)
+        rows.append(
+            f"<li data-server='{text(key)}' data-figures='{low} {median} {high}' style='--low:{low / most:.4f};--at:{median / most:.4f};--high:{high / most:.4f}'>{head}"
+            f"<span class='plot'><i class='bar{' odd' if results.odd(name, key) else ''}' style='{paint(results, key)}'></i>{'<i class=range></i>' if spread else ''}"
+            f"<b>{value}{marked(results, name, key)}{f' <small>{took}</small>' if (took := rate(results, name, key)) else ''}</b></span>"
+            + (f"<span class='tip'>Lowest to highest: {apart}, {spread[2]} tries</span>" if apart else "") + "</li>")
+    return (f"<section class='card{' rated' if name == 'quality.transcode' else ''}' data-chart{full}><h3>{text(what.short if brief and what.short else what.title)}</h3><p>{text(what.says)} {better(what)}</p>"
+            f"<ul class='bars'>{''.join(rows)}</ul>{said(results, [note for note in results.footnotes([name]) if note[2] not in elsewhere])}</section>")
 
 
 def curve(results):
+    """How the library fills. The script draws it again for the width that there is and the servers that are on."""
     drawn = charts.titles(results, lambda key: f"var(--e{charts.place(results, key)})")
     if not drawn:
         return ""
-    body, height, frame, lines = drawn
-    legend = "".join(f"<span>{dot(results, key)}{text(results.servers[key])} <small>{shown(points[-1][0], 's')}</small></span>"
-                     for key, points in lines.items())
+    body, height, _, lines = drawn
     most = max(points[-1][1] for points in lines.values())
-    data = json.dumps({results.servers[key]: points for key, points in lines.items()}).replace("<", "\\u003c")
-    return (
-        f"<h2>Titles listed during the scan</h2><p>What each server says it has, {round(most):,} videos in all. First round.</p>"
-        f"<p class='servers'>{legend}</p><div class='chart'><svg viewBox='0 0 {charts.WIDE} {height}' role='img' "
-        f"aria-label='Titles listed during the scan' id='curve' data-end='{frame['end']}' data-left='{frame['left']}' "
-        f"data-right='{frame['right']}'>{body}<line id='cursor' y1='{frame['top']}' y2='{height - frame['bottom']}' "
-        f"visibility='hidden'/></svg><output id='tip'></output></div><script type='application/json' id='curve-data'>{data}</script>")
+    # A server can take its first list back, and then make the whole one.
+    falls = [key for key, points in lines.items() if any(after[1] < before[1] for before, after in zip(points, points[1:]))]
+    legend = "".join(f"<button type='button' class='chip' aria-pressed='true' data-toggle='{text(key)}'>{dot(results, key)}{text(results.servers[key])} <small>{shown(points[-1][0], 's')}{' *' if key in falls else ''}</small></button>"
+                     for key, points in lines.items())
+    note = (f"<p class='foot' data-servers='{text(' '.join(falls))}'>* {text(listed(results.servers[key] for key in falls))}: the number of titles it gives falls for a moment "
+            "before the scan is done. That's what the server said, and not an error in the chart.</p>") if falls else ""
+    data = json.dumps([{"key": key, "name": results.servers[key], "color": charts.place(results, key), "points": points} for key, points in lines.items()]).replace("<", "\\u003c")
+    return (f"<div class='cards'><section class='card full'><h3>Titles listed during the scan</h3><p>How many of the {round(most):,} videos each server had listed in the first round, and when all of them were."
+            f"{' Turn off a slow server here to see the others up close.' if len(lines) > 1 else ''}</p><div class='legend chips' role='group' aria-label='Servers to show'>{legend}</div><div class='curve'>"
+            f"<svg viewBox='0 0 {charts.WIDE} {height}' role='img' aria-label='Titles listed during the scan'>{body}</svg><output id='tip'></output></div>{note}</section></div>"
+            f"<script type='application/json' id='curve-data'>{data}</script>")
 
 
-def problems(results):
-    found = "".join(f"<li><b>{text(who)}</b>: {text(what)}." for who, what in results.problems())
-    return f"<h3>In this run</h3><ul>{found}</ul>" if found else ""
+def numbers(results, section):
+    """All of a section's figures as a table, for those who would rather read than look."""
+    rows = ""
+    names = results.names(section)
+    for name in names:
+        cells = ""
+        for key in results.servers:
+            value, apart = figure(results, name, key)
+            cells += (f"<td data-server='{text(key)}' data-name='{text(results.servers[key])}'><b>{value}{marked(results, name, key)}</b>"
+                      + "".join(f"<small>{line}</small>" for line in (rate(results, name, key), apart) if line) + "</td>")
+        rows += f"<tr><th scope='row'>{text(measure(name).title)}</th>{cells}</tr>"
+    return (f"<details><summary>All numbers{DOWN}</summary><div class='inside'><div class='scroll'><table class='numbers'><thead><tr><th></th>"
+            + "".join(f"<th scope='col' data-server='{text(key)}'>{text(name)}</th>" for key, name in results.servers.items())
+            + f"</tr></thead><tbody>{rows}</tbody></table></div>"
+            + ("<p class='foot'>The median, with the lowest and highest result.</p>" if any(results.spread(name, key) for name in names for key in results.servers) else "")
+            + f"{said(results, results.footnotes(names))}</div></details>")
 
 
-def caveats(section):
-    test = TESTS.get(section)
-    if not test:
-        return ""
-    return ("<details><summary>How this is measured, and what to watch for</summary>"
-            + "".join(f"<p>{text(line)}</p>" for line in test["how"])
-            + "<ul>" + "".join(f"<li>{text(line)}" for line in test["caveats"]) + "</ul></details>")
-
-
-def sent(results):
-    """What each server really sent, as it was looked at."""
-    rows = []
-    for play, name in PLAY_NAMES.items():
-        for key, server in results.servers.items():
-            if one := results.sent(play, key):
-                rate = f"{one['kbps'] / 1000:.1f} Mbit/s" if one.get("kbps") else "the file's own"
-                rows.append(f"<tr><td>{text(name)}<td>{text(server)}<td>{one['width']} × {one['height']}<td>{text(one['video'])}"
-                            f"<td>{text(one['audio'])}, {one['channels']} channels<td>{rate}"
-                            f"<td>{text('; '.join(one['problems'])) or 'as asked'}")
-    return ("<h2>What was sent</h2><p>Each stream was saved and looked at, as a server that sends less has less to do.</p>"
-            "<div class='scroll'><table class='plain'><tr><th>Playback<th>Server<th>Picture<th>Video<th>Sound<th>Bitrate<th>"
-            + "".join(rows) + "</table></div>") if rows else ""
+def explained(section):
+    said = TESTS[section]
+    return (f"<details><summary>How it's measured{DOWN}</summary><div class='inside prose'>" + "".join(f"<p>{text(line)}</p>" for line in said["how"])
+            + "<h3>Keep in mind</h3><ul>" + "".join(f"<li>{text(line)}</li>" for line in said["caveats"]) + "</ul></div></details>")
 
 
 def frames(results):
     pictures = []
     for key, server in results.servers.items():
-        for said in results.details("served.hdr", key)[:1]:
-            if re.fullmatch(r"[A-Za-z0-9+/=]+", said.get("frame", "")):
-                pictures.append(f"<figure><img alt='' src='data:image/jpeg;base64,{said['frame']}'><figcaption>{text(server)}</figcaption></figure>")
-    return ("<h3>The same frame of 4K HDR, as each server sent it</h3><p>Colors are converted for a screen without HDR. One "
-            "that looks unlike the others wasn't.</p><div class='frames'>" + "".join(pictures) + "</div>") if pictures else ""
+        for one in results.details("served.hdr", key)[:1]:
+            if re.fullmatch(r"[A-Za-z0-9+/=]+", one.get("frame", "")):
+                pictures.append(f"<figure data-server='{text(key)}'><img alt='' src='data:image/jpeg;base64,{one['frame']}'><figcaption>{text(server)}{marked(results, 'start.hdr', key)}</figcaption></figure>")
+    return ("<h3 class='sub'>One frame of the 4K HDR movie</h3><p>As each server sent it, to be shown on a normal screen. Servers convert HDR colors in their own ways, so "
+            f"the colors can differ.</p><div class='frames'>{''.join(pictures)}</div>"
+            + said(results, [(mark, keys, why) for mark, keys, why in results.footnotes(["start.hdr"]) if mark == "†"])) if pictures else ""
 
 
-def every_figure(results):
-    """The table of everything, for those who would rather read than look."""
-    rows = []
-    for section in SECTIONS:
-        names = results.names(section)
-        if names:
-            rows.append(f"<tr class='part'><th colspan='{len(results.servers) + 1}'>{section}")
-        for name in names:
-            cells = ""
-            for key in results.servers:
-                value, apart = figure(results, name, key)
-                cells += f"<td>{value}{results.mark(name, key)}" + (f"<small>{apart}</small>" if apart else "")
-            rows.append(f"<tr><th>{text(measure(name).title)}{cells}")
-    return ("<h2 id='figures'>Every figure</h2><p>Medians, with the lowest and the highest under them. † can't be compared with the others, and * has a note at its chart.</p>"
-            "<div class='scroll'><table class='plain all'><tr><th><th>" + "<th>".join(
-                f"{text(name)}<small>{text(results.version(key))}</small>" for key, name in results.servers.items())
-            + "".join(rows) + "</table></div>")
+def sent(results):
+    """What each server really sent, as it was looked at."""
+    rows = ""
+    for play, title in PLAY_NAMES.items():
+        its = ""
+        for key, server in results.servers.items():
+            if one := results.sent(play, key):
+                rate = f"{one['kbps'] / 1000:.1f} Mbit/s" if one.get("kbps") else "Same as the file"
+                wrong = text("; ".join(one["problems"]))
+                its += (f"<tr data-server='{text(key)}'><th scope='row'>{text(server)}</th><td>{one['width']} × {one['height']}</td><td>{text(CALLED.get(one['video'], one['video']))}</td>"
+                        f"<td>{text(CALLED.get(one['audio'], one['audio']))}, {SOUND.get(one['channels']) or str(one['channels']) + ' channels'}</td><td>{rate}</td><td{'' if wrong else ' class=ok'}>{wrong or 'As requested'}</td></tr>")
+        rows += f"<tr class='group'><th colspan='6'>{title}</th></tr>{its}" if its else ""
+    return ("<p class='lede'>Every stream was saved and checked, as a server that sends less has less to do. Its bitrate is only listed.</p><div class='card pad'><table class='plain'><thead><tr>"
+            "<th>Server</th><th>Picture</th><th>Video</th><th>Sound</th><th>Bitrate</th><th>Result</th></tr></thead><tbody>" + rows + "</tbody></table></div>") if rows else ""
 
 
-def versions(results):
-    return ("<h2>Versions</h2><p>The images that were tested. With its digest, anyone can get the same one.</p>"
-            "<div class='scroll'><table class='plain'><tr><th>Server<th>Version<th>Image<th>Digest" + "".join(
-                f"<tr><th>{text(name)}<td>{text(version)}<td>{text(image)}<td><code>{text(digest)}</code>"
-                for name, version, image, digest in results.versions())
-            + "</table></div><table class='plain facts'>" + "".join(
-                f"<tr><th>{name}<td>{text(value)}" for name, value in results.facts().items()) + "</table>")
+def about(results):
+    """Each server's version, and what to know about how it was set up."""
+    out = ""
+    for (key, server), (_, version, image, digest) in zip(results.servers.items(), results.versions()):
+        said = "".join(f"<li>{text(note)}</li>" for note in results.words(key, "notes", ()))
+        out += (f"<article class='who' data-server='{text(key)}'><div><h3>{dot(results, key)}{text(server)}</h3><p>{text(version)}</p></div>"
+                f"<div><ul class='dots'>{said}</ul><code>{text(image)}<br>{text(digest)}</code></div></article>")
+    return f"<p class='lede'>What was changed for each one, and what it does differently. The image and its digest get you the exact same version.</p>{out}"
 
 
-def method(results):
-    config = results.environment["config"]
+def run(results):
+    found = "".join(f"<li><strong>{text(who)}</strong>: {text(what)}.</li>" for who, what in results.problems())
+    return ("<div class='card pad'><table><tbody>" + "".join(f"<tr><th scope='row'>{name}</th><td>{text(value[:1].upper() + value[1:])}</td></tr>" for name, value in results.facts().items())
+            + "</tbody></table></div>" + (f"<h3 class='sub'>What to know about this run</h3><div class='inside prose'><ul>{found}</ul></div>" if found else ""))
+
+
+def method(results, repository, branch):
     return (
-        "<h2 id='method'>How it was measured</h2><ul>" + "".join(f"<li>{text(rule)}" for rule in RULES) + "</ul>" + problems(results)
-        + "<h3>What's special about these servers</h3><ul>" + "".join(f"<li>{text(note)}" for note in results.notes()) + "</ul>"
-        + "<h3>What isn't measured</h3><ul>" + "".join(f"<li>{text(line)}" for line in NOT_COVERED) + "</ul>"
-        + f"<details><summary>All settings</summary><pre>{text(json.dumps(config, indent=2))}</pre></details>")
-
-
-STYLE = """
-:root{color-scheme:light dark;--page:#f6f9fb;--card:#fff;--ink:#0a1622;--soft:#526677;--line:#dbe5ec;--link:#0369a1}
-@media(prefers-color-scheme:dark){:root{--page:#070e15;--card:#0f1e2c;--ink:#e9f2f8;--soft:#93a9ba;--line:#1d2f3f;--link:#7dd3fc}}
-*{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:64px}body{margin:0;background:var(--page);color:var(--ink);font:15px/1.5 ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
-main,.in{max-width:1120px;margin:0 auto;padding:0 20px}main{padding-bottom:80px}a{color:var(--link)}
-header{background:#0a1622;color:#e9f4fb;padding:22px 0 34px}header p{color:#a9c3d4}header .in{display:flex;flex-wrap:wrap;align-items:center;gap:0 24px}
-.brand{display:flex;align-items:center;gap:11px;margin:0;color:#fff;font-weight:650;text-decoration:none}.brand svg{width:34px;height:34px;flex:none;border-radius:9px;box-shadow:0 0 0 1px #21384b}
-.ways{display:flex;flex-wrap:wrap;gap:6px 20px;margin:0 0 0 auto}.ways a{color:#bcd3e2;text-decoration:none;font-size:14px}.ways a:hover{color:#fff}
-h1{flex:0 0 100%;font-size:clamp(28px,4.4vw,46px);line-height:1.08;letter-spacing:-.028em;font-weight:740;margin:40px 0 12px;text-wrap:balance}header .lead{flex:0 0 100%;font-size:17px;margin:0}
-.ran{flex:0 0 100%;display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;margin:20px 0 0;font-size:14px}.ran code{background:#1b3346;color:#d8e9f4;border-radius:9px;padding:8px 13px;font-size:13px}
-nav{position:sticky;top:0;z-index:2;background:var(--card);border-bottom:1px solid var(--line)}nav .in{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;padding:0 10px}nav a{flex:none;padding:13px 10px;color:var(--soft);text-decoration:none;font-size:14px;font-weight:560}nav a:hover{color:var(--link)}
-main>.servers{margin-top:28px}h2{font-size:26px;letter-spacing:-.018em;line-height:1.2;margin:52px 0 6px}
-h3{font-size:15px;margin:22px 0 0}p{margin:4px 0 14px;color:var(--soft)}small{color:var(--soft)}
-.servers{display:flex;flex-wrap:wrap;gap:6px 20px;color:var(--ink)}.servers i{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:7px}
-.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,460px),1fr));gap:14px}
-.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 18px}.card h3{margin:0}.card p{font-size:13px;margin:2px 0 8px}.card .foot{margin:6px 0 0;font-size:12px}
-.card table{width:100%;border-collapse:collapse}.card th{font-weight:400;text-align:left;width:92px;overflow-wrap:anywhere;vertical-align:middle}
-.card td{padding:4px 0}.card td:last-child{width:172px;padding-left:12px;line-height:1.25}.card td small{display:block;font-size:11px}
-@media(min-width:520px){.card td:last-child{width:190px}}
-.several td{padding:1px 0}.several tr:has(th:not(:empty)) td{padding-top:8px}.several .count{float:left;width:14px;line-height:14px}.several .bar{margin-left:16px}.several td:last-child small{display:none}
-.bar{position:relative}.bar div{height:14px;border-radius:0 4px 4px 0}
-.bar u{position:absolute;top:50%;height:0;border-top:1.25px solid var(--ink);opacity:.75}.bar u:before,.bar u:after{content:'';position:absolute;top:-4px;height:7px;border-left:1.25px solid var(--ink)}.bar u:before{left:0}.bar u:after{right:0}
-.odd{background-image:repeating-linear-gradient(45deg,transparent 0 3px,color-mix(in srgb,var(--card) 60%,transparent) 3px 6px)}.none{color:var(--soft)}
-.chart{position:relative;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px}
-svg{display:block;width:100%;height:auto}svg text{fill:var(--soft);font-size:12px}.line{fill:none;stroke-width:2.25;stroke-linejoin:round}
-.dot{stroke:var(--card);stroke-width:2}.grid{stroke:var(--line)}#cursor{stroke:var(--soft)}
-#tip{position:absolute;top:14px;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:7px 11px;font-size:13px;pointer-events:none;white-space:pre;display:none}
-.scroll{overflow-x:auto}.plain{border-collapse:collapse;font-size:14px}.plain th,.plain td{text-align:left;padding:5px 18px 5px 0;border-bottom:1px solid var(--line);vertical-align:top;font-variant-numeric:tabular-nums}.plain th{font-weight:500}.facts{margin-top:18px}code{font-size:12px;overflow-wrap:anywhere}
-.all{width:100%}.all small{display:block;font-weight:400;font-size:11px}.all .part th{padding-top:22px;font-weight:600;font-size:15px}.all th:first-child{min-width:190px}
-.frames{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px}figure{margin:0}img{width:100%;border-radius:8px;display:block}figcaption{font-size:13px;padding-top:4px}
-details{margin:6px 0 16px}summary{cursor:pointer;color:var(--soft)}details p{margin:8px 0}pre{overflow-x:auto;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:12px;font-size:12px}ul{padding-left:20px}li{margin:3px 0}
-"""
-SCRIPT = """
-const chart=document.getElementById('curve');
-if(chart){const lines=JSON.parse(document.getElementById('curve-data').textContent),tip=document.getElementById('tip'),cursor=document.getElementById('cursor'),d=chart.dataset;
-chart.addEventListener('pointermove',e=>{const box=chart.getBoundingClientRect(),x=(e.clientX-box.left)/box.width*900;
-const s=Math.max(0,Math.min(d.end,(x-d.left)/(900-d.left-d.right)*d.end));
-cursor.setAttribute('x1',x);cursor.setAttribute('x2',x);cursor.setAttribute('visibility','visible');
-tip.textContent=s.toFixed(1)+' s\\n'+Object.entries(lines).map(([n,p])=>n+': '+(p.filter(q=>q[0]<=s).pop()||[0,0])[1].toLocaleString('en')).join('\\n');
-tip.style.display='block';tip.style.left=Math.min(e.clientX-box.left+24,box.width-170)+'px'});
-chart.addEventListener('pointerleave',()=>{tip.style.display='none';cursor.setAttribute('visibility','hidden')})}
-"""
+        "<p class='lede'>What is the same for every server.</p><dl class='rules'>" + "".join(f"<div><dt>{text(title)}</dt><dd>{text(says)}</dd></div>" for title, says in RULES) + "</dl>"
+        "<h3 class='sub'>What isn't measured</h3><div class='inside prose'><ul>" + "".join(f"<li>{text(line)}</li>" for line in NOT_COVERED) + "</ul></div>"
+        f"<div class='more'><details><summary>All settings{DOWN}</summary><div class='inside'><pre>{text(json.dumps(results.environment['config'], indent=2))}</pre></div></details></div>"
+        f"<p class='foot'>This report uses method {results.environment.get('method', 1)}. <a class='link' href='https://github.com/{text(repository)}/blob/{text(branch)}/docs/METHODOLOGY.md'>"
+        "Read the full methodology</a></p>")

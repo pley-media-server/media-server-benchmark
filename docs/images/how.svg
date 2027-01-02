@@ -3,7 +3,7 @@
 <g font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif">
 <rect width="1280" height="420" rx="22" fill="#0a1622"/>
 <rect x="48" y="150" width="240" height="132" rx="14" fill="#10202f" stroke="#274057" stroke-width="1.5" />
-<text x="72" y="192" font-size="20" fill="#f2f3f5" font-weight="600" text-anchor="start">Library and films</text>
+<text x="72" y="192" font-size="20" fill="#f2f3f5" font-weight="600" text-anchor="start">Library and movies</text>
 <text x="72" y="222" font-size="17" fill="#a4abb6" font-weight="400" text-anchor="start">the same for all,</text>
 <text x="72" y="246" font-size="17" fill="#a4abb6" font-weight="400" text-anchor="start">read-only</text>
 <rect x="428" y="48" width="330" height="324" rx="18" fill="none" stroke="#3b5872" stroke-width="1.5" stroke-dasharray="6 7"/>

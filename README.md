@@ -11,7 +11,7 @@
   <a href="https://pley-media-server.github.io/media-server-benchmark/">Results</a>
 </p>
 
-**How fast is your media server?** MSB scans a library, opens pages, plays films and
+**How fast is your media server?** MSB scans a library, opens pages, plays movies and
 transcodes them, then shows you what happened in one report with charts and tables. Test
 one server or compare several, on your own computer.
 
@@ -61,10 +61,10 @@ Live TV and the apps aren't covered
 ## Methodology
 
 <p align="center">
-  <img src="docs/images/how.svg" alt="Each server in turn gets the same library and films, the same cores and the same memory. A load generator on cores of its own plays to one client, and writes the report." width="100%">
+  <img src="docs/images/how.svg" alt="Each server in turn gets the same library and movies, the same cores and the same memory. A load generator on cores of its own plays to one client, and writes the report." width="100%">
 </p>
 
-- **Same conditions.** Each server runs alone, with the same films, cores and memory.
+- **Same conditions.** Each server runs alone, with the same movies, cores and memory.
 - **Fresh starts.** Every round begins with a clean install, in a different order.
 - **Checked output.** MSB looks at what each server really sent. If it isn't what was
   asked for, the report says so.
@@ -119,13 +119,17 @@ Your adapter stays on your computer: git ignores it.
 
 ## Results
 
-[See what's been measured so far](https://pley-media-server.github.io/media-server-benchmark/), or add your own:
+[See what's been measured so far](https://pley-media-server.github.io/media-server-benchmark/).
+Turn servers on and off there, and the charts rescale to the ones you keep. The address
+remembers your choice, so you can share just that comparison.
+
+To add your own:
 
 ```sh
 ./bench add runs/<date> --note "A small home server with a slow disk"
 ```
 
-This makes a page with charts and tables, and leaves out the server logs and your folder
+It makes a page with charts and tables, and leaves out the server logs and your folder
 names. Have a look through it, then open a pull request. Once it's merged, it's on the
 website too.
 
@@ -144,8 +148,9 @@ Run the tests with `python3 -m unittest discover -s tests`. They don't need Dock
 
 ## License
 
-[GNU AGPL, version 3 only](LICENSE) (`AGPL-3.0-only`). The logo is made from Pley's, and
-isn't under that license. The test films are from
+[GNU AGPL, version 3 only](LICENSE) (`AGPL-3.0-only`). The logo is made from Pley's, the
+website's night sky is from Pley's website, and neither is under that license. The fonts
+are under the [SIL Open Font License](msbench/web/OFL.txt). The test movies are from
 [Tears of Steel](https://mango.blender.org) and
 [Big Buck Bunny](https://peach.blender.org), © Blender Foundation,
 [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/). Each server has its own license.

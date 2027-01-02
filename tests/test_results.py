@@ -10,7 +10,7 @@ import unittest
 from msbench import charts, config, measures, method, report, share, sheet, site, tests
 from msbench.page import page
 from msbench.player import KINDS
-from msbench.results import Results
+from msbench.results import Results, called, span, step_of
 from msbench.servers import SERVERS
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -53,7 +53,7 @@ class Reports(unittest.TestCase):
                 {"server": "emby", "measure": "error", "value": None, "detail": {"step": "scan", "error": "<script>"}},
                 {"server": "plex", "measure": "scan.listed", "value": 2.5, "detail": {"curve": [[0, 0], [2.5, 500]], "count": 500}},
                 {"server": "plex", "measure": "served.hdr", "value": None, "detail": {
-                    **FINE, "problems": ["HDR conversion isn't available"], "frame": "'><script>"}},
+                    **FINE, "problems": ["HDR conversion isn't available"], "frame": "'><script>planted"}},
                 {"server": "plex", "measure": "restless", "value": None, "detail": {"step": "streams", "play": "remux", "cores": 1}},
             ])
             with open(report.write(folder)) as file:
@@ -64,10 +64,10 @@ class Reports(unittest.TestCase):
         self.assertEqual(said, {"plex": {"median": 0.02, "lowest": 0.01, "highest": 0.03, "times": 3}})
         for shown in (page, text):
             self.assertIn("HDR conversion isn", shown)
-            self.assertIn("still at work", shown)
+            self.assertIn("still busy", shown)
             self.assertIn("&lt;script", shown)
-            self.assertNotIn("'><script>", shown)
-        self.assertIn("no result", page)
+            self.assertNotIn("planted", shown)
+        self.assertIn("No result", page)
 
     def test_every_measure_is_explained(self):
         for kind in KINDS:
@@ -88,7 +88,7 @@ class Reports(unittest.TestCase):
 
     def test_figures_are_read_easily(self):
         for value, unit, says in (
-            (0.0042, "ms", "4.2 ms"), (1.5, "ms", "1,500 ms"), (75, "s", "1 min 15 s"), (7.123, "s", "7.12 s"),
+            (0.0042, "ms", "4.2 ms"), (1.5, "ms", "1.50 s"), (0.25, "ms", "250 ms"), (75, "s", "1 min 15 s"), (7.123, "s", "7.12 s"),
             (4000, "s", "1 h 6 min"), (2.5e9, "bytes", "2.50 GB"), (3e6, "bytes", "3.0 MB"), (3e7, "bytes", "30 MB"),
             (0, "bytes", "0 MB"), (0.031, "core", "3.1%"), (2.5, "cores", "2.50"),
         ):
@@ -116,12 +116,56 @@ class Reports(unittest.TestCase):
             # One that is always slow is the computer's own.
             self.assertEqual(Results(folder).disturbed(), [])
         self.assertEqual(len(waited), 1)
-        self.assertTrue(waited[0].endswith(": Plex (step 4, step 7)"), waited)
+        self.assertTrue(waited[0].endswith(". Plex: step 4, step 7"), waited)
         self.assertEqual(len(found), 4)
-        self.assertTrue(found[3].endswith(": Plex (streams)"), found[3])
-        self.assertIn("as the run began", found[0])
-        self.assertTrue(found[1].endswith(": Plex (scan, idle)"), found[1])
-        self.assertTrue(found[2].endswith(": Emby (browse)"), found[2])
+        self.assertTrue(found[3].endswith(". Plex: streams"), found[3])
+        self.assertIn("when the run began", found[0])
+        self.assertTrue(found[1].endswith(". Plex: scan, at rest"), found[1])
+        self.assertTrue(found[2].endswith(". Emby: browsing"), found[2])
+
+    def test_steps_have_the_names_that_people_know(self):
+        for step, says in (("streams hdr 2", "4K HDR to 1080p with 2 streams"), ("streams remux 1", "sound converted with 1 stream"),
+                           ("playback direct", "playback (original file)"), ("start fresh", "first start"), ("rescan", "rescan")):
+            self.assertEqual(called(step), says)
+
+    def test_figures_from_a_busy_computer_say_so(self):
+        def pace(round, step, beside=0, disk=2):
+            return {"server": "plex", "round": round, "measure": "pace", "value": 1000, "detail": {"step": step, "others": 0, "beside": beside, "disk": disk}}
+
+        names = ("start.direct", "memory.hdr.1", "speed.hdr.1", "browse.home", "posters.again", "load.grid", "scan.done", "idle.cpu")
+        lines = [{"server": server, "round": round, "measure": name, "value": 0.1} for server in ("plex", "emby") for round in (1, 2, 3) for name in names]
+        steps = [pace(round, step, 6 if (round, step) in ((2, "playback direct"), (1, "browse"), (3, "browse")) else 0, 90 if step == "streams hdr 1" else 2)
+                 for round in (1, 2, 3) for step in ("playback direct", "streams hdr 1", "browse", "browse_many", "scan", "idle")]
+        with tempfile.TemporaryDirectory() as folder:
+            write(folder, lines + steps)
+            results = Results(folder)
+        self.assertEqual([name for name in names if results.beside(name, "plex")], ["start.direct", "browse.home", "posters.again"])
+        self.assertIn("in 1 of 3 rounds", results.beside("start.direct", "plex"))
+        self.assertIn("in 2 of 3 rounds", results.beside("browse.home", "plex"))
+        self.assertFalse([name for name in names if results.beside(name, "emby")])
+        self.assertIn("* Plex: other programs were using the processor in 1 of 3 rounds", page(results))
+
+    def test_every_figure_that_a_busy_computer_changes_has_its_step(self):
+        steps = {"start fresh", "start again", "start library", "scan", "rescan", "add", "browse", "browse_busy", "browse_many", "idle", "direct_stream",
+                 *(f"playback {play}" for play in measures.PLAY_NAMES), *(f"streams {play} 1" for play in ("remux", "transcode", "hdr"))}
+        for line in everything("plex"):
+            self.assertIn(step_of(line["measure"]), {"", *steps}, line["measure"])
+
+    def test_a_range_has_its_unit_once(self):
+        for low, high, says in (("6.1 ms", "13 ms", "6.1 to 13 ms"), ("2.1×", "2.2×", "2.1 to 2.2×"), ("980 MB", "1.02 GB", "980 MB to 1.02 GB"),
+                                ("59.0 s", "1 min 2 s", "59.0 s to 1 min 2 s"), ("1 min 1 s", "1 min 2 s", "1 min 1 s to 1 min 2 s"), ("88.9", "89.0", "88.9 to 89.0")):
+            self.assertEqual(span(low, high), says)
+
+    def test_neither_way_is_better_where_there_is_none(self):
+        self.assertEqual(measures.better(measures.measure("use.cores.scan")), "")
+        self.assertEqual(measures.better(measures.measure("cores.hdr.2")), "")
+        self.assertEqual(measures.better(measures.measure("speed.hdr.2")), "Higher is better.")
+
+    def test_the_overview_has_each_area(self):
+        with tempfile.TemporaryDirectory() as folder:
+            write(folder, list(everything("plex")))
+            found = Results(folder).headline()
+        self.assertEqual({measures.measure(name).section for name in found}, set(measures.SECTIONS))
 
     def test_figures_for_other_work_are_marked(self):
         with tempfile.TemporaryDirectory() as folder:
@@ -158,7 +202,7 @@ class Runs(unittest.TestCase):
                 file.write(json.dumps({"round": 2, **fine[0]}) + "\n")
             found = Results(folder)
         self.assertEqual(found.rounds("plex"), [1])
-        self.assertIn("stopped before its end", str(found.problems()))
+        self.assertIn("stopped early", str(found.problems()))
 
     def test_what_the_benchmark_failed_at_isnt_the_servers_fault(self):
         found = self.rounds([*everything("plex"), {"server": "plex", "measure": "error", "value": None, "detail": {
@@ -180,7 +224,7 @@ class Runs(unittest.TestCase):
                       config=config.load(changes=[{"tests": chosen}]))
                 results = Results(folder)
                 self.assertEqual(results.facts()["Tests"], tests.described(chosen))
-                self.assertIn("Only runs with the same tests can be compared", sheet.sheet(results))
+                self.assertIn("Only compare this with runs of the same tests", sheet.sheet(results))
                 report.write(folder)
 
     def test_a_library_of_ones_own_says_who_found_less(self):
@@ -188,7 +232,7 @@ class Runs(unittest.TestCase):
         said["library"]["movies_folder"] = "(a library of their own)"
         listed = [{"server": server, "measure": "scan.listed", "value": 1, "detail": {"curve": [[0, 0]], "count": count}}
                   for server, count in (("plex", 1000), ("emby", 4000))]
-        self.assertIn(("Plex", "it found 1,000 videos, where another found 4,000"), self.rounds(listed, config=said).problems())
+        self.assertIn(("Plex", "it found 1,000 videos, while another server found 4,000"), self.rounds(listed, config=said).problems())
 
     def test_no_report_ranks_the_servers(self):
         found = self.rounds([*everything("plex"), *everything("emby", 2.0)])
@@ -208,7 +252,7 @@ class Runs(unittest.TestCase):
                 with open(report.write(folder)) as file:
                     page = file.read()
                 text = sheet.sheet(Results(folder))
-                self.assertEqual("each with 4 cores" in page, count > 1)
+                self.assertEqual("each with 4 processor cores" in page, count > 1)
                 self.assertEqual("each with 4 cores" in text, count > 1)
                 for name in names:
                     self.assertIn(name, page)
@@ -315,29 +359,39 @@ class Shared(unittest.TestCase):
 
 
 class Remarks(unittest.TestCase):
-    def results(self, **more):
-        servers = {key: {"name": key.title(), "type": key, "image": "x", "digest": "y", "notes": []} for key in ("silo", "plex")}
+    def results(self, changes={}, **more):
+        servers = {key: {"name": key.title(), "type": key, "image": "x", "digest": "y", "notes": []} for key in ("silo", "plex", "pley")}
         servers["silo"].update(more)
-        lines = [{"server": key, "measure": name, "value": 0.1} for key in servers for name in ("posters.first", "posters.again")]
+        names = ("posters.first", "posters.again", *(f"{what}.{play}.{count}" for what in ("speed", "cost") for play in ("remux", "transcode", "hdr")
+                                                     for count in (1, 2, 4)))
         with tempfile.TemporaryDirectory() as folder:
-            write(folder, lines, servers=servers)
+            write(folder, [{"server": key, "measure": name, "value": 0.1} for key in servers for name in names], servers=servers, **changes)
             return Results(folder)
 
     def test_silos_posters_have_their_note_in_old_results_too(self):
         for more in ({}, {"remarks": dict(SERVERS["silo"].remarks)}):
             said = self.results(**more)
             self.assertEqual((said.mark("posters.first", "silo"), said.mark("posters.first", "plex"), said.mark("posters.again", "silo")), (" *", "", ""))
-            note = "* Silo: " + SERVERS["silo"].remarks["posters.first"]
-            self.assertEqual(page(said).count(note), 1)
+            note = "* Silo: posters are made ahead of time"
+            self.assertIn(note, page(said))
             self.assertIn("\\" + note, sheet.sheet(said))
 
+    def test_pleys_lower_quality_under_load_has_its_note(self):
+        said = self.results()
+        marked = [name for name in said.values if said.mark(name, "pley")]
+        self.assertEqual(sorted(marked), sorted([*(f"{what}.transcode.{count}" for what in ("speed", "cost") for count in (2, 4)),
+                                                 *(f"{what}.hdr.{count}" for what in ("speed", "cost") for count in (1, 2, 4))]))
+
     def test_a_note_can_be_of_any_server_and_is_text(self):
-        self.assertIn("* Silo: a &lt;b&gt;.", page(self.results(remarks={"posters.again": "a <b>"})))
+        # One that the tester wrote: in an adapter of their own, or in one of the benchmark's that they changed.
+        for changes, more in (({}, {"type": "mine"}), ({"changed": True}, {})):
+            self.assertIn("* Silo: a &lt;b&gt;.", page(self.results(changes, remarks={r"posters\.again": "a <b>"}, **more)))
 
     def test_remarks_are_of_figures_that_there_are(self):
+        names = [line["measure"] for line in everything("plex")] + [f"{what}.{play}.{count}" for what in ("speed", "cost") for play in KINDS for count in (1, 2, 4)]
         for kind in SERVERS.values():
-            for name in kind.remarks:
-                self.assertIn(name, measures.MEASURES)
+            for pattern in kind.remarks:
+                self.assertTrue([name for name in names if re.fullmatch(pattern, name)], pattern)
 
 
 class Site(unittest.TestCase):
@@ -377,13 +431,36 @@ class Site(unittest.TestCase):
         self.assertNotRegex(files["index.html"], r"href=.[^'\">]*index\.html")
         self.assertNotIn("{{", files["index.html"])
 
+    def test_the_pages_have_the_files_that_they_need(self):
+        files = self.build(("2030-01-01-a", list(everything("plex")), {}))
+        for name, at in (("index.html", ""), ("results/2030-01-01-a/index.html", "../../")):
+            needed = set(re.findall(rf"{re.escape(at)}(assets/[\w.-]+)", files[name]))
+            self.assertTrue(needed, name)
+            self.assertLessEqual(needed, set(files), name)
+        # The fonts' license goes wherever they go.
+        self.assertIn("SIL OPEN FONT LICENSE", files["assets/OFL.txt"].upper())
+
+    def test_every_figure_of_a_server_can_be_hidden(self):
+        files = self.build(("2030-01-01-a", [*everything("plex"), *everything("emby", 2.0)], {}))
+        page = files["results/2030-01-01-a/index.html"]
+        for name in ("plex", "emby"):
+            self.assertIn(f"data-toggle='{name}'", page)
+            figures = re.findall(rf"<li data-server='{name}' data-figures='([^']+)'", page)
+            self.assertGreater(len(figures), 20)
+            for figure in figures:
+                low, median, high = map(float, figure.split())
+                self.assertTrue(low <= median <= high, figure)
+        # Each row of bars has one for both servers, so that what is left can be drawn to their scale.
+        for chart in re.findall(r"<ul class='bars'>(.*?)</ul>", page, re.S):
+            self.assertEqual(re.findall(r"data-server='(\w+)'", chart), ["emby", "plex"])
+
     def test_it_is_a_site_without_results_too(self):
         self.assertEqual(self.data(self.build())["results"], [])
 
     def test_links_name_the_repository_and_the_address(self):
         files = self.build(("2030-01-01-a", list(everything("plex")), {}), url="https://someone.github.io/fork/", repository="someone/fork", branch="main")
         self.assertIn("https://github.com/someone/fork/blob/main/docs/METHODOLOGY.md", files["index.html"])
-        self.assertIn('content="https://someone.github.io/fork/social.png"', files["index.html"])
+        self.assertIn('content="https://someone.github.io/fork/social.jpg"', files["index.html"])
         self.assertIn('content="https://someone.github.io/fork/results/2030-01-01-a/"', files["results/2030-01-01-a/index.html"])
 
     def test_a_result_cant_put_code_into_it(self):

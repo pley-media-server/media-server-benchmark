@@ -5,23 +5,24 @@ import os
 import re
 import shutil
 
-from . import charts, report
-from .measures import measure
-from .page import ICON, LOGO, listed, page, palette, text
-from .results import Results, figure, size
+from . import charts, page as pages, report
+from .measures import better, measure
+from .page import BRANCH, FIRST, HERE, ICON, REPOSITORY, RIGHT, listed, look, page, short as brief, text, web
+from .results import Results, figure, rate, size
 from .share import RESULTS, ShareError, shared
 from .tests import described
 
-HERE = os.path.dirname(os.path.abspath(__file__))
-REPOSITORY = "pley-media-server/media-server-benchmark"
 SHORT = {
-    "scan.done": "Scan", "browse.grid": "Open a library", "posters.first": "Posters", "start.direct": "Play",
-    "start.transcode": "Play, converted", "speed.transcode.1": "Convert 1080p", "speed.hdr.1": "Convert 4K HDR",
-    "startup.fresh": "Start up", "idle.memory": "Memory at rest", "scan.cpu": "Cost of a scan",
+    "scan.done": "Library scan", "add.read": "New movies", "browse.grid": "Opening a library", "browse.detail": "Opening a movie",
+    "posters.first": "Posters", "start.direct": "Starting a movie", "buffer.transcode": "Starting a transcode", "speed.remux.1": "Converting sound",
+    "speed.transcode.1": "1080p transcoding", "quality.transcode": "Picture quality", "speed.hdr.1": "4K HDR transcoding",
+    "startup.library": "Restarting", "idle.memory": "Memory at rest",
 }
 """The figures that the first page can show, by what it calls them."""
-FILES = {"results.csv": "CSV", "summary.json": "JSON", "results.jsonl": "Raw data", "environment.json": "How it was run"}
+FILES = {"results.csv": "CSV", "summary.json": "JSON", "results.jsonl": "Raw data", "environment.json": "Settings"}
 """What is beside each report, by what its link is called."""
+ASSETS = ("geist.woff2", "geist-mono.woff2", "instrument-serif-italic.woff2", "OFL.txt", "sky.webp")
+"""What the pages have beside them, from the folder web."""
 NUMBERS = ("width", "height", "channels", "kbps", "count", "want", "looked_at", "unread", "streams", "others", "beside", "disk")
 MARK = ".made-by-bench"
 """A file that says that a folder is a site of ours, which can be made anew."""
@@ -41,17 +42,24 @@ def build(target, results=RESULTS, url="", repository="", branch=""):
     os.makedirs(target)
     open(f"{target}/{MARK}", "w").close()
     repository = repository or os.environ.get("GITHUB_REPOSITORY") or REPOSITORY
-    branch = branch or os.environ.get("GITHUB_REF_NAME") or "master"
+    branch = branch or os.environ.get("GITHUB_REF_NAME") or BRANCH
     url = url.rstrip("/")
-    said = [entry(name, f"{results}/{name}", f"{target}/results/{name}", url) for name in shared(results)]
-    measures = [{"name": name, "short": short, "title": measure(name).title, "says": measure(name).says, "more": measure(name).more_is_better}
+    said = [entry(name, f"{results}/{name}", f"{target}/results/{name}", url, repository, branch) for name in shared(results)]
+    # Of one day, the last one first.
+    said.sort(key=lambda result: (result["date"], result.pop("started")), reverse=True)
+    measures = [{"name": name, "short": short, "title": measure(name).title, "says": measure(name).says, "better": better(measure(name)),
+                 "full": 100 if measure(name).unit == "VMAF" else 0}
                 for name, short in SHORT.items()]
-    with open(f"{HERE}/site.html") as file:
-        content = file.read()
-    shutil.copy(f"{os.path.dirname(HERE)}/docs/images/social.png", f"{target}/social.png")
+    content = web("home.html")
+    os.makedirs(f"{target}/assets")
+    for name in ASSETS:
+        shutil.copy(f"{HERE}/web/{name}", f"{target}/assets")
+    shutil.copy(f"{os.path.dirname(HERE)}/docs/images/social.jpg", f"{target}/social.jpg")
     for name, value in {
-        "address": ADDRESS, "light": palette(0), "dark": palette(1), "icon": ICON, "logo": LOGO, "social": social(url),
+        "address": ADDRESS, "icon": ICON, "first": FIRST, "look": look("home.css", "assets/"), "social": social(url), "right": RIGHT,
+        "header": pages.header("./", repository), "footer": pages.footer("./", repository, branch), "script": web("base.js") + web("home.js"),
         "repository": text(f"https://github.com/{repository}"), "branch": text(branch), "folder": text(repository.split("/")[-1]),
+        "links": "".join(f"<li><a class='link' href='{text(result['page'])}'>{text(result['computer'])}, {text(result['date'])}, {text(result['library'])}</a></li>" for result in said),
         "data": json.dumps({"results": said, "measures": measures}, ensure_ascii=False).replace("<", "\\u003c"),
     }.items():
         content = content.replace(f"{{{{{name}}}}}", value)
@@ -62,11 +70,11 @@ def build(target, results=RESULTS, url="", repository="", branch=""):
 
 def social(url):
     """The picture that a link to the site has in a chat. It has to be a whole address."""
-    return (f'<meta property="og:image" content="{text(url)}/social.png"><meta property="og:url" content="{text(url)}/">'
+    return (f'<meta property="og:image" content="{text(url)}/social.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:url" content="{text(url)}/">'
             '<meta name="twitter:card" content="summary_large_image">') if url else ""
 
 
-def entry(name, folder, target, url):
+def entry(name, folder, target, url, repository, branch):
     """One result: its page and its files, and what the list says of it."""
     if not re.fullmatch(r"[a-z0-9][a-z0-9-]*", name):
         raise ShareError(f"results/{name}: a result's folder has small letters, digits and dashes in its name")
@@ -79,25 +87,30 @@ def entry(name, folder, target, url):
     os.remove(report.write(target))
     said, facts = results.environment, results.facts()
     title = f"{', '.join(results.servers.values())} on {said['processor']}"
-    made = page(results, "../../", FILES.items()).replace("</title>", "</title>" + ADDRESS + (
+    made = page(results, "../../", FILES.items(), repository, branch).replace("</title>", "</title>" + ADDRESS + (
         f'<meta property="og:title" content="{text(title)}"><meta property="og:description" content="Media Server Benchmark, {text(said["date"])}">'
         + social(url).replace(f'{text(url)}/">', f'{text(url)}/results/{name}/">') if url else ""), 1)
     with open(f"{target}/index.html", "w") as file:
         file.write(made)
     limits = said["config"]["limits"]
     return {
-        "page": f"results/{name}/", "date": said["date"], "computer": said["processor"], "system": said["host"],
-        "cores": limits["cpus"], "memory": size(limits["memory"]), "library": facts["Library"].replace(" made", ""),
+        "page": f"results/{name}/", "date": said["date"], "started": str(said.get("started", "")), "computer": said["processor"], "system": said["host"],
+        "cores": limits["cpus"], "memory": size(limits["memory"]), "library": facts["Library"].replace(" generated", ""),
         "rounds": said["config"]["rounds"], "tests": described(results.tests()), "note": said.get("note", ""),
         "servers": [{"key": key, "name": server, "kind": said["servers"][key]["name"], "type": said["servers"][key]["type"],
-                     "version": re.sub(r"-[0-9a-f]{8,}$", "", results.version(key)), "color": charts.place(results, key)} for key, server in results.servers.items()],
-        "figures": {name: {key: {"median": results.median(name, key), "shown": figure(results, name, key)[0], "odd": bool(results.odd(name, key)),
-                                 "mark": results.mark(name, key)}
-                           for key in results.servers if results.median(name, key) is not None}
+                     "version": brief(results.version(key)), "color": charts.place(results, key)} for key, server in results.servers.items()],
+        "figures": {name: {key: bar(results, name, key) for key in results.servers if results.median(name, key) is not None}
                     for name in SHORT if name in results.values},
-        "footnotes": {name: [f"{mark} {listed(servers)}: {why}." for mark, servers, why in results.footnotes([name])]
+        "footnotes": {name: [{"servers": keys, "says": f"{mark} {listed(results.servers[key] for key in keys)}: {why}."} for mark, keys, why in results.footnotes([name])]
                       for name in SHORT if name in results.values},
     }
+
+
+def bar(results, name, key):
+    """A figure as the first page draws it."""
+    median, spread, (value, apart) = results.median(name, key), results.spread(name, key), figure(results, name, key)
+    low, high = spread[:2] if spread else (median, median)
+    return {"median": median, "low": low, "high": high, "shown": value, "apart": apart, "rate": rate(results, name, key), "odd": bool(results.odd(name, key)), "mark": results.mark(name, key).strip()}
 
 
 def sound(name, results):

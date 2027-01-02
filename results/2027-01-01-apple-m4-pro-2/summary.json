@@ -1,0 +1,3562 @@
+{
+  "environment": {
+    "benchmark": "0.1.0",
+    "commit": "131ac12724dfe51a518403fc2ec0d5afc98024cf",
+    "method": 1,
+    "command": "./bench run",
+    "date": "2027-01-01",
+    "started": "2027-01-01 23:03 UTC",
+    "minutes": 164,
+    "processor": "Apple M4 Pro",
+    "architecture": "aarch64",
+    "docker_cores": 12,
+    "docker_memory": 12599218176,
+    "docker": "29.8.2",
+    "system": "OrbStack",
+    "kernel": "7.2.12-orbstack-00394-gbecdd6130068",
+    "disk": "overlayfs",
+    "host": "Darwin",
+    "load_generator_apart": true,
+    "load": 0.41,
+    "cores": 12,
+    "config": {
+      "servers": [
+        "emby",
+        "jellyfin",
+        "plex",
+        "pley",
+        "silo"
+      ],
+      "tests": [
+        "startup",
+        "library",
+        "browsing",
+        "playback",
+        "streaming",
+        "transcoding",
+        "idle"
+      ],
+      "rounds": 3,
+      "limits": {
+        "cpus": 4,
+        "memory": "4g",
+        "scan": "1h",
+        "background": "5m",
+        "start": "3m"
+      },
+      "library": {
+        "videos": 2000,
+        "movies": 0.4,
+        "seasons": 5,
+        "episodes": 10,
+        "added": 20,
+        "movies_folder": "",
+        "shows_folder": "",
+        "search": "",
+        "mix": {
+          "mkv-h264-aac": 16,
+          "mkv-h264-ac3": 12,
+          "mkv-h264-eac3": 16,
+          "mkv-h264-dts": 8,
+          "mkv-h264-flac": 2,
+          "mkv-hevc-aac": 8,
+          "mkv-hdr-eac3": 6,
+          "mkv-hdr-truehd": 4,
+          "mkv-av1-opus": 3,
+          "mp4-h264-aac": 14,
+          "mp4-h264-eac3": 3,
+          "mp4-hevc-aac": 3,
+          "ts-h264-ac3": 2,
+          "avi-mpeg4-mp3": 3
+        }
+      },
+      "browsing": {
+        "requests": 50,
+        "posters": 60,
+        "connections": 16,
+        "seconds": 8
+      },
+      "films": {
+        "source": "blender",
+        "minutes": 20
+      },
+      "playback": {
+        "runs": 5
+      },
+      "streaming": {
+        "viewers": 8,
+        "streams": [
+          1,
+          4
+        ],
+        "seconds": 8
+      },
+      "transcoding": {
+        "streams": [
+          1,
+          2,
+          4
+        ],
+        "seconds": 15,
+        "quality": true
+      },
+      "idle": {
+        "settle": 60,
+        "seconds": 30
+      },
+      "server": {}
+    },
+    "servers": {
+      "emby": {
+        "name": "Emby",
+        "type": "emby",
+        "image": "emby/embyserver:latest",
+        "digest": "sha256:b5c1a00316672f54d91fbc96b8e5376d6a06590ddf728fcb7dd59976bbf8bab5",
+        "notes": [
+          "Emby is tested without Emby Premiere, which converting HDR colors takes. Without it, its 4K HDR streams are made 1080p and stay HDR, which is less work.",
+          "Converting HDR colors in software is off in Emby until someone turns it on. It is on here.",
+          "When two films begin to be transcoded in the same instant soon after Emby started, both can fail for good. Each film is played once before several are played at once, and for the pages that are opened meanwhile they begin in turn. That is so for all servers."
+        ],
+        "remarks": {}
+      },
+      "jellyfin": {
+        "name": "Jellyfin",
+        "type": "jellyfin",
+        "image": "jellyfin/jellyfin:latest",
+        "digest": "sha256:fea863d0cd9ec445985d9c75fc6ed64e38a1d2766cf0c250a33d553f4fc1b771",
+        "notes": [
+          "Jellyfin reads as many files at once as there are cores, less 3: one on the 4 cores that servers have by default. With more cores it reads more at once.",
+          "Converting HDR colors in software is off in Jellyfin until someone turns it on. It is on here.",
+          "When a film is resumed or jumped in, Jellyfin can start its transcode twice: first from the beginning, as the stream's first piece is asked for, which players need before any other, and then at the place.",
+          "Jellyfin makes a small blurred stand-in of each poster during the scan, which no setting turns off."
+        ],
+        "remarks": {}
+      },
+      "plex": {
+        "name": "Plex",
+        "type": "plex",
+        "image": "plexinc/pms-docker:latest",
+        "digest": "sha256:78be67b5a53da4ca21c9c78614486b9e54a39715f2c4eb558b451c7ff49e02ff",
+        "notes": [
+          "Plex reaches the internet, the others don't: it downloads the codecs it reads and transcodes with. The small first library has it do that before anything is timed.",
+          "Plex takes pictures out of every video during its scan, which is most of its scan's time: three of an episode that it doesn't know from online, as all are here, and one of those it does. No setting was found that turns it off. So its scan of a library that it can look up may take less time than here, before what it then downloads.",
+          "Plex works on one movie at a time in a scan, and keeps its own copies of the posters that lie beside the videos.",
+          "Plex is tested without an account, and so without Plex Pass, which converting HDR colors takes. Without it, its 4K HDR streams are made 1080p and stay HDR, which is less work.",
+          "Plex goes on working after it sent a file, with one core and for longer the more that was. It is in its processor time for each GB, and the next test waits for its end.",
+          "Plex's own app plays DASH where it can. Every server is asked for HLS here, which Plex makes in longer pieces."
+        ],
+        "remarks": {}
+      },
+      "pley": {
+        "name": "Pley",
+        "type": "pley",
+        "image": "ghcr.io/pley-media-server/pley:latest",
+        "digest": "sha256:4880158c80f57dfa924c626f0dd9d3e1f55b27980cf3c8d399b202af145b233c",
+        "notes": [
+          "Pley's limit of 4 transcodes at once is raised to 32.",
+          "Pley keeps the streams that it makes in memory as long as it slows them down once they are two minutes ahead. That is off here, so they are on its disk, as the other servers' are.",
+          "Pley begins a transcode with faster encoder settings than it goes on with once it is ahead of its viewer. Its speed, its picture and its bitrate are all of a stream from its start.",
+          "Opening a movie's page has Pley read the start of its file and look for its keyframes, in case it is played. That work is in what the page takes. The playback tests don't open the page first.",
+          "Pley looks for shows online, which can't be turned off. Without the internet, as here, that fails at once."
+        ],
+        "remarks": {}
+      },
+      "silo": {
+        "name": "Silo",
+        "type": "silo",
+        "image": "ghcr.io/silo-server/silo-server:latest",
+        "digest": "sha256:965b4e0486d0abc92c54b269ea08b80ab8e76482b7c05e3fb0ff0b4478774fc5",
+        "notes": [
+          "Silo's limit on requests is turned off: it answers a load test with 429.",
+          "Silo makes its posters in the sizes it needs from the scan on, and goes on with that after the scan: it is in its scan's processor time, and its posters are ready when they are first asked for.",
+          "Silo's container has its own PostgreSQL in it, and Redis, which its makers' setup turns on. Both are in its memory and processor time.",
+          "With fewer than 8 cores, Silo starts a transcode once two pieces of it are made, and with 8 or more once one is.",
+          "Silo takes a picture out of movies that have no poster, when it starts and every 15 minutes. All movies here have one but the new ones.",
+          "Silo's own app gets a film of which only the sound is converted as one file, not as HLS, which every server is asked for here."
+        ],
+        "remarks": {
+          "posters.first": "posters are made ahead, during the scan and after it, and not when they are first asked for"
+        }
+      }
+    },
+    "tools": {
+      "Python": "3.13.18",
+      "FFmpeg": "9.1",
+      "wrk": "4.2.0",
+      "VMAF": "3.0.0"
+    },
+    "note": "Three full rounds on a Mac. Other programs were busy during a few of the tests, and the report says which."
+  },
+  "versions": {
+    "emby": "4.10.3.0",
+    "jellyfin": "12.4.0",
+    "plex": "1.43.6.11212-fa660d0cd",
+    "pley": "0.2.2",
+    "silo": "0.24.3"
+  },
+  "measures": {
+    "startup.fresh": {
+      "title": "First start",
+      "unit": "s",
+      "more_is_better": false,
+      "servers": {
+        "emby": {
+          "median": 1.007190227508545,
+          "lowest": 0.6686961650848389,
+          "highest": 1.0994505882263184,
+          "times": 3
+        },
+        "jellyfin": {
+          "median": 4.966900587081909,
+          "lowest": 4.795928716659546,
+          "highest": 5.0454535484313965,
+          "times": 3
+        },
+        "plex": {
+          "median": 0.8920857906341553,
+          "lowest": 0.8864240646362305,
+          "highest": 0.9568822383880615,
+          "times": 3
+        },
+        "pley": {
+          "median": 0.2340855598449707,
+          "lowest": 0.2257518768310547,
+          "highest": 0.24320626258850098,
+          "times": 3
+        },
+        "silo": {
+          "median": 5.3881731033325195,
+          "lowest": 5.23738169670105,
+          "highest": 6.164298057556152,
+          "times": 3
+        }
+      }
+    },
+    "startup.again": {
+      "title": "Restart, no library yet",
+      "unit": "s",
+      "more_is_better": false,
+      "servers": {
+        "emby": {
+          "median": 0.6225557327270508,
+          "lowest": 0.6086130142211914,
+          "highest": 0.6275594234466553,
+          "times": 3
+        },
+        "jellyfin": {
+          "median": 2.780592918395996,
+          "lowest": 2.766305446624756,
+          "highest": 2.9687564373016357,
+          "times": 3
+        },
+        "plex": {
+          "median": 0.125291109085083,
+          "lowest": 0.11926507949829102,
+          "highest": 0.1526474952697754,
+          "times": 3
+        },
+        "pley": {
+          "median": 0.08008599281311035,
+          "lowest": 0.07002496719360352,
+          "highest": 0.08205461502075195,
+          "times": 3
+        },
+        "silo": {
+          "median": 0.8282387256622314,
+          "lowest": 0.7929589748382568,
+          "highest": 0.845099687576294,
+          "times": 3
+        }
+      }
+    },
+    "scan.first": {
+      "title": "First title listed",
+      "unit": "s",
+      "more_is_better": false,
+      "servers": {
+        "emby": {
+          "median": 0.26297112999964156,
+          "lowest": 0.25896122199992533,
+          "highest": 0.2669915229998878,
+          "times": 3
+        },
+        "jellyfin": {
+          "median": 0.5715678230008052,
+          "lowest": 0.5564186059982603,
+          "highest": 0.5727623719976691,
+          "times": 3
+        },
+        "plex": {
+          "median": 0.2648853129994677,
+          "lowest": 0.25960529599979054,
+          "highest": 0.27270313000008173,
+          "times": 3
+        },
+        "pley": {
+          "median": 0.26542601300025126,
+          "lowest": 0.2595533109997632,
+          "highest": 0.2658473330011475,
+          "times": 3
+        },
+        "silo": {
+          "median": 2.2885879860004934,
+          "lowest": 2.2766735589993914,
+          "highest": 2.3150438009997742,
+          "times": 3
+        }
+      }
+    },
+    "scan.listed": {
+      "title": "All titles listed",
+      "unit": "s",
+      "more_is_better": false,
+      "servers": {
+        "emby": {
+          "median": 5.592795135002234,
+          "lowest": 5.367521904000569,
+          "highest": 5.595014286000151,
+          "times": 3
+        },
+        "jellyfin": {
+          "median": 1.1058312699969974,
+          "lowest": 1.0964646259999427,
+          "highest": 1.3537816369989741,
+          "times": 3
+        },
+        "plex": {
+          "median": 439.870655015,
+          "lowest": 439.60677522399965,
+          "highest": 440.3951708559998,
+          "times": 3
+        },
+        "pley": {
+          "median": 2.3698223069986852,
+          "lowest": 2.3413270239998383,
+          "highest": 2.3726015650008776,
+          "times": 3
+        },
+        "silo": {
+          "median": 14.071788082999774,
+          "lowest": 14.029705602000831,
+          "highest": 14.368053906999194,
+          "times": 3
+        }
+      }
+    },
+    "scan.done": {
+      "title": "Scan finished",
+      "unit": "s",
+      "more_is_better": false,
+      "servers": {
+        "emby": {
+          "median": 12.036009598499732,
+          "lowest": 11.578886756999964,
+          "highest": 12.050840227499066,
+          "times": 3
+        },
+        "jellyfin": {
+          "median": 50.01606803949835,
+          "lowest": 49.849482300999625,
+          "highest": 51.76171583499945,
+          "times": 3
+        },
+        "plex": {
+          "median": 450.0842191419997,
+          "lowest": 449.9051384880004,
+          "highest": 450.2630643825005,
+          "times": 3
+        },
+        "pley": {
+          "median": 2.3698223069986852,
+          "lowest": 2.3413270239998383,
+          "highest": 2.3726015650008776,
+          "times": 3
+        },
+        "silo": {
+          "median": 14.071788082999774,
+          "lowest": 14.029705602000831,
+          "highest": 14.368053906999194,
+          "times": 3
+        }
+      }
+    },
+    "scan.quiet": {
+      "title": "Scan and background work",
+      "unit": "s",
+      "more_is_better": false,
+      "servers": {
+        "emby": {
+          "median": 12.042857423999521,
+          "lowest": 11.626460606000364,
+          "highest": 12.054399241000283,
+          "times": 3
+        },
+        "jellyfin": {
+          "median": 50.09541510499912,
+          "lowest": 49.942918799000836,
+          "highest": 51.84833094899841,
+          "times": 3
+        },
+        "plex": {
+          "median": 450.3506232790005,
+          "lowest": 449.9051384880004,
+          "highest": 450.8122550750013,
+          "times": 3
+        },
+        "pley": {
+          "median": 2.3698223069986852,
+          "lowest": 2.3413270239998383,
+          "highest": 2.3726015650008776,
+          "times": 3
+        },
+        "silo": {
+          "median": 53.86066562800079,
+          "lowest": 52.920771602999594,
+          "highest": 53.973723782999514,
+          "times": 3
+        }
+      }
+    },
+    "scan.cpu": {
+      "title": "Processor time for a scan",
+      "unit": "cpu s",
+      "more_is_better": false,
+      "servers": {
+        "emby": {
+          "median": 16.091580999999998,
+          "lowest": 15.796809999999999,
+          "highest": 16.3451,
+          "times": 3
+        },
+        "jellyfin": {
+          "median": 69.112844,
+          "lowest": 68.909898,
+          "highest": 71.14163599999999,
+          "times": 3
+        },
+        "plex": {
+          "median": 645.3067149999999,
+          "lowest": 643.915748,
+          "highest": 647.391984,
+          "times": 3
+        },
+        "pley": {
+          "median": 4.503555,
+          "lowest": 4.439138,
+          "highest": 4.592875,
+          "times": 3
+        },
+        "silo": {
+          "median": 118.180969,
+          "lowest": 116.488078,
+          "highest": 118.31493300000001,
+          "times": 3
+        }
+      }
+    },
+    "use.cores.scan": {
+      "title": "Cores used: library scan",
+      "unit": "cores",
+      "more_is_better": null,
+      "servers": {
+        "emby": {
+          "median": 1.3572443336767224,
+          "lowest": 1.334913559629597,
+          "highest": 1.3586946651543579,
+          "times": 3
+        },
+        "jellyfin": {
+          "median": 1.3796241403557725,
+          "lowest": 1.3721104363027579,
+          "highest": 1.379773142161219,
+          "times": 3
+        },
+        "plex": {
+          "median": 1.4328984609847437,
+          "lowest": 1.4312255916080723,
+          "highest": 1.4360567546955747,
+          "times": 3
+        },
+        "pley": {
+          "median": 1.9235053257559425,
+          "lowest": 1.8710001988885807,
+          "highest": 1.9380672493613034,
+          "times": 3
+        },
+        "silo": {
+          "median": 2.196685310522622,
+          "lowest": 2.1896019158349103,
+          "highest": 2.20117875215178,
+          "times": 3
+        }
+      }
+    },
+    "scan.memory": {
+      "title": "Peak memory: library scan",
+      "unit": "bytes",
+      "more_is_better": false,
+      "servers": {
+        "emby": {
+          "median": 263237632,
+          "lowest": 261095424,
+          "highest": 272396288,
+          "times": 3
+        },
+        "jellyfin": {
+          "median": 600809472,
+          "lowest": 568770560,
+          "highest": 607891456,
+          "times": 3
+        },
+        "plex": {
+          "median": 583766016,
+          "lowest": 559177728,
+          "highest": 660127744,
+          "times": 3
+        },
+        "pley": {
+          "median": 161751040,
+          "lowest": 126251008,
+          "highest": 189644800,
+          "times": 3
+        },
+        "silo": {
+          "median": 705818624,
+          "lowest": 688812032,
+          "highest": 717467648,
+          "times": 3
+        }
+      }
+    },
+    "scan.read": {
+      "title": "Read from disk by a scan",
+      "unit": "bytes",
+      "more_is_better": false,
+      "servers": {
+        "emby": {
+          "median": 1320124416,
+          "lowest": 1316728832,
+          "highest": 1336299520,
+          "times": 3
+        },
+        "jellyfin": {
+          "median": 1857880064,
+          "lowest": 1857867776,
+          "highest": 1919041536,
+          "times": 3
+        },
+        "plex": {
+          "median": 2426527744,
+          "lowest": 2424991744,
+          "highest": 2427973632,
+          "times": 3
+        },
+        "pley": {
+          "median": 1858469888,
+          "lowest": 1855782912,
+          "highest": 1858535424,
+          "times": 3
+        },
+        "silo": {
+          "median": 2528739328,
+          "lowest": 2528370688,
+          "highest": 2530127872,
+          "times": 3
+        }
+      }
+    },
+    "scan.written": {
+      "title": "Written to disk by a scan",
+      "unit": "bytes",
+      "more_is_better": false,
+      "servers": {
+        "emby": {
+          "median": 639164416,
+          "lowest": 638750720,
+          "highest": 640045056,
+          "times": 3
+        },
+        "jellyfin": {
+          "median": 1200082944,
+          "lowest": 1198821376,
+          "highest": 1200377856,
+          "times": 3
+        },
+        "plex": {
+          "median": 1608552448,
+          "lowest": 1603796992,
+          "highest": 1611177984,
+          "times": 3
+        },
+        "pley": {
+          "median": 10801152,
+          "lowest": 10784768,
+          "highest": 10838016,
+          "times": 3
+        },
+        "silo": {
+          "median": 1624666112,
+          "lowest": 1624657920,
+          "highest": 1625595904,
+          "times": 3
+        }
+      }
+    },
+    "disk.data": {
+      "title": "Data on disk",
+      "unit": "bytes",
+      "more_is_better": false,
+      "servers": {
+        "emby": {
+          "median": 14594048,
+          "lowest": 14581760,
+          "highest": 14602240,
+          "times": 3
+        },
+        "jellyfin": {
+          "median": 21721088,
+          "lowest": 21712896,
+          "highest": 21729280,
+          "times": 3
+        },
+        "plex": {
+          "median": 649674752,
+          "lowest": 649052160,
+          "highest": 650387456,
+          "times": 3
+        },
+        "pley": {
+          "median": 11894784,
+          "lowest": 11878400,
+          "highest": 11898880,
+          "times": 3
+        },
+        "silo": {
+          "median": 1643081728,
+          "lowest": 1642692608,
+          "highest": 1643229184,
+          "times": 3
+        }
+      }
+    },
+    "disk.image": {
+      "title": "Install size",
+      "unit": "bytes",
+      "more_is_better": false,
+      "servers": {
+        "emby": {
+          "median": 517709453,
+          "lowest": 517709453,
+          "highest": 517709453,
+          "times": 3
+        },
+        "jellyfin": {
+          "median": 1300303175,
+          "lowest": 1300303175,
+          "highest": 1300303175,
+          "times": 3
+        },
+        "plex": {
+          "median": 531524533,
+          "lowest": 531524533,
+          "highest": 531524533,
+          "times": 3
+        },
+        "pley": {
+          "median": 795599947,
+          "lowest": 795599947,
+          "highest": 795599947,
+          "times": 3
+        },
+        "silo": {
+          "median": 2914678836,
+          "lowest": 2914678836,
+          "highest": 2914678836,
+          "times": 3
+        }
+      }
+    },
+    "browse.home": {
+      "title": "Home page",
+      "unit": "ms",
+      "more_is_better": false,
+      "servers": {
+        "emby": {
+          "median": 0.0037806965010531712,
+          "lowest": 0.003503847499814583,
+          "highest": 0.0038656970000374713,
+          "times": 3
+        },
+        "jellyfin": {
+          "median": 0.04303865099973336,
+          "lowest": 0.04048480799792742,
+          "highest": 0.04495899549965543,
+          "times": 3
+        },
+        "plex": {
+          "median": 0.0037804214998686803,
+          "lowest": 0.003678635000142094,
+          "highest": 0.003785803000937449,
+          "times": 3
+        },
+        "pley": {
+          "median": 0.0029913839998698677,
+          "lowest": 0.0026529854994805646,
+          "highest": 0.0031734890008010552,
+          "times": 3
+        },
+        "silo": {
+          "median": 0.0025861325002551894,
+          "lowest": 0.0025517615003991523,
+          "highest": 0.0028377174994602683,
+          "times": 3
+        }
+      }
+    },
+    "browse.grid": {
+      "title": "First 100 movies",
+      "unit": "ms",
+      "more_is_better": false,
+      "servers": {
+        "emby": {
+          "median": 0.0028167569998913677,
+          "lowest": 0.002780318998702569,
+          "highest": 0.002908448999733082,
+          "times": 3
+        },
+        "jellyfin": {
+          "median": 0.011021647999768902,
+          "lowest": 0.009832648998781224,
+          "highest": 0.011350664999554283,
+          "times": 3
+        },
+        "plex": {
+          "median": 0.006072529500670498,
+          "lowest": 0.005953642000349646,
+          "highest": 0.006105580499934149,
+          "times": 3
+        },
+        "pley": {
+          "median": 0.0013327959995876881,
+          "lowest": 0.0012707529995168443,
+          "highest": 0.00138344200058782,
+          "times": 3
+        },
+        "silo": {
+          "median": 0.002885242500269669,
+          "lowest": 0.0028177584999866667,
+          "highest": 0.0029400720004559844,
+          "times": 3
+        }
+      }
+    },
+    "browse.grid_deep": {
+      "title": "100 movies, far down",
+      "unit": "ms",
+      "more_is_better": false,
+      "servers": {
+        "emby": {
+          "median": 0.0036201129996698,
+          "lowest": 0.003533987501214142,
+          "highest": 0.0036644939996222092,
+          "times": 3
+        },
+        "jellyfin": {
+          "median": 0.01186632099961571,
+          "lowest": 0.010801776999869617,
+          "highest": 0.012160288500126626,
+          "times": 3
+        },
+        "plex": {
+          "median": 0.005326257500200882,
+          "lowest": 0.005290973499540996,
+          "highest": 0.0053375159986899234,
+          "times": 3
+        },
+        "pley": {
+          "median": 0.0014535460004481138,
+          "lowest": 0.0014504614991892595,
+          "highest": 0.0014837335002084728,
+          "times": 3
+        },
+        "silo": {
+          "median": 0.004064163999828452,
+          "lowest": 0.003978741499850003,
+          "highest": 0.00423672200031433,
+          "times": 3
+        }
+      }
+    },
+    "browse.detail": {
+      "title": "Movie page",
+      "unit": "ms",
+      "more_is_better": false,
+      "servers": {
+        "emby": {
+          "median": 0.0005035844997109962,
+          "lowest": 0.0004976474997420155,
+          "highest": 0.0005050635008956306,
+          "times": 3
+        },
+        "jellyfin": {
+          "median": 0.006578362000254856,
+          "lowest": 0.006264953000936657,
+          "highest": 0.006612617499740736,
+          "times": 3
+        },
+        "plex": {
+          "median": 0.0007946065006763092,
+          "lowest": 0.0007910020003691898,
+          "highest": 0.0007953975000418723,
+          "times": 3
+        },
+        "pley": {
+          "median": 0.0010415654996904777,
+          "lowest": 0.0010359400002926122,
+          "highest": 0.0011083990011684364,
+          "times": 3
+        },
+        "silo": {
+          "median": 0.0013213584998084116,
+          "lowest": 0.0012958585011801915,
+          "highest": 0.0013440685006571584,
+          "times": 3
+        }
+      }
+    },
+    "browse.episodes": {
+      "title": "Season page",
+      "unit": "ms",
+      "more_is_better": false,
+      "servers": {
+        "emby": {
+          "median": 0.0003271890000178246,
+          "lowest": 0.00031964699883246794,
+          "highest": 0.00032925099912972655,
+          "times": 3
+        },
+        "jellyfin": {
+          "median": 0.006170425500386045,
+          "lowest": 0.006162161000247579,
+          "highest": 0.0063420810001844075,
+          "times": 3
+        },
+        "plex": {
+          "median": 0.0016426510001110728,
+          "lowest": 0.0016282125006910064,
+          "highest": 0.0016657730002407334,
+          "times": 3
+        },
+        "pley": {
+          "median": 0.0005181475007702829,
+          "lowest": 0.0005100014996060054,
+          "highest": 0.0005181890001040301,
+          "times": 3
+        },
+        "silo": {
+          "median": 0.003260447499997099,
+          "lowest": 0.003220118999706756,
+          "highest": 0.003291469000032521,
+          "times": 3
+        }
+      }
+    },
+    "browse.search": {
+      "title": "Search",
+      "unit": "ms",
+      "more_is_better": false,
+      "servers": {
+        "emby": {
+          "median": 0.008662520998768741,
+          "lowest": 0.008538950499769271,
+          "highest": 0.008747688999392267,
+          "times": 3
+        },
+        "jellyfin": {
+          "median": 0.01170511600048485,
+          "lowest": 0.010455212499437039,
+          "highest": 0.01171541450003133,
+          "times": 3
+        },
+        "plex": {
+          "median": 0.007652752000467444,
+          "lowest": 0.007517332999668724,
+          "highest": 0.007677823500671366,
+          "times": 3
+        },
+        "pley": {
+          "median": 0.0009067524997590226,
+          "lowest": 0.0008474400001432514,
+          "highest": 0.0009072314996956266,
+          "times": 3
+        },
+        "silo": {
+          "median": 0.004196054999738408,
+          "lowest": 0.004103909500372538,
+          "highest": 0.004232456501085835,
+          "times": 3
+        }
+      }
+    },
+    "posters.first": {
+      "title": "Posters, first time",
+      "unit": "ms",
+      "more_is_better": false,
+      "servers": {
+        "emby": {
+          "median": 0.43754011700002593,
+          "lowest": 0.42855218299882836,
+          "highest": 0.44331293499999447,
+          "times": 3
+        },
+        "jellyfin": {
+          "median": 0.5281506329993135,
+          "lowest": 0.527555418000702,
+          "highest": 0.5435985650001385,
+          "times": 3
+        },
+        "plex": {
+          "median": 0.32817564499964647,
+          "lowest": 0.32683082800031116,
+          "highest": 0.33257076800146024,
+          "times": 3
+        },
+        "pley": {
+          "median": 0.19106969399945228,
+          "lowest": 0.18906181999955152,
+          "highest": 0.20041397199929634,
+          "times": 3
+        },
+        "silo": {
+          "median": 0.007390491000478505,
+          "lowest": 0.007136271999115706,
+          "highest": 0.009718614999655983,
+          "times": 3
+        }
+      }
+    },
+    "posters.again": {
+      "title": "Posters, second time",
+      "unit": "ms",
+      "more_is_better": false,
+      "servers": {
+        "emby": {
+          "median": 0.007909447999736585,
+          "lowest": 0.0074244349998480175,
+          "highest": 0.012396780999551993,
+          "times": 3
+        },
+        "jellyfin": {
+          "median": 0.09234776900120778,
+          "lowest": 0.08899499300059688,
+          "highest": 0.09926824600006512,
+          "times": 3
+        },
+        "plex": {
+          "median": 0.008964401999037364,
+          "lowest": 0.008057064000240644,
+          "highest": 0.009279679999963264,
+          "times": 3
+        },
+        "pley": {
+          "median": 0.008461602999886964,
+          "lowest": 0.007493189001252176,
+          "highest": 0.012180245001218282,
+          "times": 3
+        },
+        "silo": {
+          "median": 0.00697064800078806,
+          "lowest": 0.006580186000064714,
+          "highest": 0.006997198999670218,
+          "times": 3
+        }
+      }
+    },
+    "busy.grid": {
+      "title": "First 100 movies, while transcoding",
+      "unit": "ms",
+      "more_is_better": false,
+      "servers": {
+        "emby": {
+          "median": 0.00982619200112822,
+          "lowest": 0.008310979002999375,
+          "highest": 0.010459957999955805,
+          "times": 3
+        },
+        "jellyfin": {
+          "median": 0.03713800799960154,
+          "lowest": 0.033343188999424456,
+          "highest": 0.04606536900064384,
+          "times": 3
+        },
+        "plex": {
+          "median": 0.016040313999837963,
+          "lowest": 0.013059996999800205,
+          "highest": 0.016061795000496204,
+          "times": 3
+        },
+        "pley": {
+          "median": 0.010376439999163267,
+          "lowest": 0.008473025000057532,
+          "highest": 0.011573200999919209,
+          "times": 3
+        },
+        "silo": {
+          "median": 0.009329779999461607,
+          "lowest": 0.008955651999713155,
+          "highest": 0.013786228999379091,
+          "times": 3
+        }
+      }
+    },
+    "busy.detail": {
+      "title": "Movie page, while transcoding",
+      "unit": "ms",
+      "more_is_better": false,
+      "servers": {
+        "emby": {
+          "median": 0.0022930929999347427,
+          "lowest": 0.0021618810005747946,
+          "highest": 0.0026423809977131896,
+          "times": 3
+        },
+        "jellyfin": {
+          "median": 0.02759507800146821,
+          "lowest": 0.023973434002982685,
+          "highest": 0.03244264600107272,
+          "times": 3
+        },
+        "plex": {
+          "median": 0.0021847569987585302,
+          "lowest": 0.0019964610000897665,
+          "highest": 0.002492756999345147,
+          "times": 3
+        },
+        "pley": {
+          "median": 0.011737660001017503,
+          "lowest": 0.010560697999608237,
+          "highest": 0.013330948000657372,
+          "times": 3
+        },
+        "silo": {
+          "median": 0.008804818000498926,
+          "lowest": 0.006440437999117421,
+          "highest": 0.009544417000142857,
+          "times": 3
+        }
+      }
+    },
+    "load.grid": {
+      "title": "Movie lists per second",
+      "unit": "per s",
+      "more_is_better": true,
+      "servers": {
+        "emby": {
+          "median": 1024.46,
+          "lowest": 999.06,
+          "highest": 1037.2,
+          "times": 3
+        },
+        "jellyfin": {
+          "median": 272.39,
+          "lowest": 264.86,
+          "highest": 273.26,
+          "times": 3
+        },
+        "plex": {
+          "median": 133.36,
+          "lowest": 133.07,
+          "highest": 137.8,
+          "times": 3
+        },
+        "pley": {
+          "median": 2046.26,
+          "lowest": 2015.8,
+          "highest": 2050.85,
+          "times": 3
+        },
+        "silo": {
+          "median": 827.0,
+          "lowest": 826.47,
+          "highest": 830.48,
+          "times": 3
+        }
+      }
+    },
+    "load.cpu.grid": {
+      "title": "Processor time for 1,000 movie lists",
+      "unit": "cpu s",
+      "more_is_better": false,
+      "servers": {
+        "emby": {
+          "median": 3.1647943655189024,
+          "lowest": 3.1408701564380266,
+          "highest": 3.278796586945691,
+          "times": 3
+        },
+        "jellyfin": {
+          "median": 12.185687528344669,
+          "lowest": 11.954024801123067,
+          "highest": 12.667470774807434,
+          "times": 3
+        },
+        "plex": {
+          "median": 26.703232059645828,
+          "lowest": 25.693359964093425,
+          "highest": 27.067177238805904,
+          "times": 3
+        },
+        "pley": {
+          "median": 1.282164134662129,
+          "lowest": 1.2759794927800026,
+          "highest": 1.282913908102767,
+          "times": 3
+        },
+        "silo": {
+          "median": 4.521603079683061,
+          "lowest": 4.504438244047618,
+          "highest": 4.53474805038992,
+          "times": 3
+        }
+      }
+    },
+    "use.cores.grid": {
+      "title": "Cores used: many movie lists",
+      "unit": "cores",
+      "more_is_better": null,
+      "servers": {
+        "emby": {
+          "median": 3.2534092998986326,
+          "lowest": 3.2379534462473014,
+          "highest": 3.271173795261952,
+          "times": 3
+        },
+        "jellyfin": {
+          "median": 3.3156285094997027,
+          "lowest": 3.161343512684206,
+          "highest": 3.4567673093272324,
+          "times": 3
+        },
+        "plex": {
+          "median": 3.557396425774134,
+          "lowest": 3.536317647253192,
+          "highest": 3.5965975275159114,
+          "times": 3
+        },
+        "pley": {
+          "median": 2.6133431238879057,
+          "lowest": 2.582099305355096,
+          "highest": 2.6205724514337714,
+          "times": 3
+        },
+        "silo": {
+          "median": 3.734480661648077,
+          "lowest": 3.733782270940396,
+          "highest": 3.741612283690599,
+          "times": 3
+        }
+      }
+    },
+    "use.memory.grid": {
+      "title": "Peak memory: many movie lists",
+      "unit": "bytes",
+      "more_is_better": false,
+      "servers": {
+        "emby": {
+          "median": 266076160,
+          "lowest": 263860224,
+          "highest": 272113664,
+          "times": 3
+        },
+        "jellyfin": {
+          "median": 362266624,
+          "lowest": 360644608,
+          "highest": 396873728,
+          "times": 3
+        },
+        "plex": {
+          "median": 80015360,
+          "lowest": 79949824,
+          "highest": 83574784,
+          "times": 3
+        },
+        "pley": {
+          "median": 339476480,
+          "lowest": 331878400,
+          "highest": 350121984,
+          "times": 3
+        },
+        "silo": {
+          "median": 642990080,
+          "lowest": 619577344,
+          "highest": 673341440,
+          "times": 3
+        }
+      }
+    },
+    "load.detail": {
+      "title": "Movie pages per second",
+      "unit": "per s",
+      "more_is_better": true,
+      "servers": {
+        "emby": {
+          "median": 8293.32,
+          "lowest": 8200.32,
+          "highest": 8389.19,
+          "times": 3
+        },
+        "jellyfin": {
+          "median": 438.57,
+          "lowest": 435.9,
+          "highest": 446.31,
+          "times": 3
+        },
+        "plex": {
+          "median": 957.08,
+          "lowest": 955.49,
+          "highest": 968.95,
+          "times": 3
+        },
+        "pley": {
+          "median": 2296.56,
+          "lowest": 2238.96,
+          "highest": 2296.62,
+          "times": 3
+        },
+        "silo": {
+          "median": 2524.08,
+          "lowest": 2444.03,
+          "highest": 2544.69,
+          "times": 3
+        }
+      }
+    },
+    "load.cpu.detail": {
+      "title": "Processor time for 1,000 movie pages",
+      "unit": "cpu s",
+      "more_is_better": false,
+      "servers": {
+        "emby": {
+          "median": 0.4467642871118738,
+          "lowest": 0.44454072300623076,
+          "highest": 0.4487984944110714,
+          "times": 3
+        },
+        "jellyfin": {
+          "median": 7.582563711911356,
+          "lowest": 7.241023950408568,
+          "highest": 7.68285920679887,
+          "times": 3
+        },
+        "plex": {
+          "median": 3.9108895642053465,
+          "lowest": 3.813651424192107,
+          "highest": 3.9119857734092096,
+          "times": 3
+        },
+        "pley": {
+          "median": 0.951112586730269,
+          "lowest": 0.939309725388039,
+          "highest": 0.9755885885885885,
+          "times": 3
+        },
+        "silo": {
+          "median": 1.4563866515502537,
+          "lowest": 1.4533492443879301,
+          "highest": 1.5044656084656083,
+          "times": 3
+        }
+      }
+    },
+    "use.cores.detail": {
+      "title": "Cores used: many movie pages",
+      "unit": "cores",
+      "more_is_better": null,
+      "servers": {
+        "emby": {
+          "median": 3.7008506097602325,
+          "lowest": 3.677404958632838,
+          "highest": 3.725726440353264,
+          "times": 3
+        },
+        "jellyfin": {
+          "median": 3.346221984832929,
+          "lowest": 3.173231466198188,
+          "highest": 3.3817208231762392,
+          "times": 3
+        },
+        "plex": {
+          "median": 3.733613311999701,
+          "lowest": 3.692445243717117,
+          "highest": 3.739855886455897,
+          "times": 3
+        },
+        "pley": {
+          "median": 2.1817215206164176,
+          "lowest": 2.1551394291497505,
+          "highest": 2.1825317654502236,
+          "times": 3
+        },
+        "silo": {
+          "median": 3.673375816235022,
+          "lowest": 3.6714215994878256,
+          "highest": 3.6953451640097743,
+          "times": 3
+        }
+      }
+    },
+    "use.memory.detail": {
+      "title": "Peak memory: many movie pages",
+      "unit": "bytes",
+      "more_is_better": false,
+      "servers": {
+        "emby": {
+          "median": 261734400,
+          "lowest": 254341120,
+          "highest": 267862016,
+          "times": 3
+        },
+        "jellyfin": {
+          "median": 363335680,
+          "lowest": 355971072,
+          "highest": 367124480,
+          "times": 3
+        },
+        "plex": {
+          "median": 66240512,
+          "lowest": 65744896,
+          "highest": 66686976,
+          "times": 3
+        },
+        "pley": {
+          "median": 215572480,
+          "lowest": 200630272,
+          "highest": 225456128,
+          "times": 3
+        },
+        "silo": {
+          "median": 605487104,
+          "lowest": 604758016,
+          "highest": 658268160,
+          "times": 3
+        }
+      }
+    },
+    "rescan.done": {
+      "title": "Rescan, nothing changed",
+      "unit": "s",
+      "more_is_better": false,
+      "servers": {
+        "emby": {
+          "median": 0.33809998799915775,
+          "lowest": 0.3265118060007808,
+          "highest": 0.35136440099995525,
+          "times": 3
+        },
+        "jellyfin": {
+          "median": 1.1675504150007328,
+          "lowest": 1.1509621309996874,
+          "highest": 1.171130300999721,
+          "times": 3
+        },
+        "plex": {
+          "median": 1.146287809999194,
+          "lowest": 1.093495178000012,
+          "highest": 1.6086072340003739,
+          "times": 3
+        },
+        "pley": {
+          "median": 0.06697679399985645,
+          "lowest": 0.05476220499986084,
+          "highest": 1.0896649339993019,
+          "times": 3
+        },
+        "silo": {
+          "median": 1.424592755998674,
+          "lowest": 0.7740698519992293,
+          "highest": 1.7134300369998527,
+          "times": 3
+        }
+      }
+    },
+    "rescan.cpu": {
+      "title": "Processor time for a rescan",
+      "unit": "cpu s",
+      "more_is_better": false,
+      "servers": {
+        "emby": {
+          "median": 0.32750500000000216,
+          "lowest": 0.32337499999999864,
+          "highest": 0.3396550000000076,
+          "times": 3
+        },
+        "jellyfin": {
+          "median": 1.4766360000000134,
+          "lowest": 1.426604999999995,
+          "highest": 1.4936150000000055,
+          "times": 3
+        },
+        "plex": {
+          "median": 0.22730300000000625,
+          "lowest": 0.2262949999999364,
+          "highest": 0.22784899999999197,
+          "times": 3
+        },
+        "pley": {
+          "median": 0.08778499999999667,
+          "lowest": 0.08767999999999176,
+          "highest": 0.09414300000000253,
+          "times": 3
+        },
+        "silo": {
+          "median": 0.479660999999993,
+          "lowest": 0.4571969999999794,
+          "highest": 0.5176060000000007,
+          "times": 3
+        }
+      }
+    },
+    "add.read": {
+      "title": "New movies added",
+      "unit": "s",
+      "more_is_better": false,
+      "servers": {
+        "emby": {
+          "median": 0.3196477749988844,
+          "lowest": 0.31777276800039544,
+          "highest": 0.32061666600202443,
+          "times": 3
+        },
+        "jellyfin": {
+          "median": 0.7325903860000835,
+          "lowest": 0.7315501560005941,
+          "highest": 0.7467288139996526,
+          "times": 3
+        },
+        "plex": {
+          "median": 6.735572198000227,
+          "lowest": 6.721216068999638,
+          "highest": 6.749064460000227,
+          "times": 3
+        },
+        "pley": {
+          "median": 1.0957903680009622,
+          "lowest": 1.0848730480011,
+          "highest": 1.109671468999295,
+          "times": 3
+        },
+        "silo": {
+          "median": 0.4350903520007705,
+          "lowest": 0.4251598279988684,
+          "highest": 0.44935722700029146,
+          "times": 3
+        }
+      }
+    },
+    "idle.cpu": {
+      "title": "Processor at rest",
+      "unit": "core",
+      "more_is_better": false,
+      "servers": {
+        "emby": {
+          "median": 0.0007902942287598251,
+          "lowest": 0.0006503957717604262,
+          "highest": 0.000949675234689048,
+          "times": 3
+        },
+        "jellyfin": {
+          "median": 0.001974996458796753,
+          "lowest": 0.001921180223937653,
+          "highest": 0.0025597975880522835,
+          "times": 3
+        },
+        "plex": {
+          "median": 0.0054360439669520625,
+          "lowest": 0.004697578851684529,
+          "highest": 0.005504100195086404,
+          "times": 3
+        },
+        "pley": {
+          "median": 0.001675932404015088,
+          "lowest": 0.00136938171120658,
+          "highest": 0.0019168479572903923,
+          "times": 3
+        },
+        "silo": {
+          "median": 0.0170882242304109,
+          "lowest": 0.014712474503543174,
+          "highest": 0.02291893128703733,
+          "times": 3
+        }
+      }
+    },
+    "idle.memory": {
+      "title": "Memory at rest",
+      "unit": "bytes",
+      "more_is_better": false,
+      "servers": {
+        "emby": {
+          "median": 268509184,
+          "lowest": 266477568,
+          "highest": 274624512,
+          "times": 3
+        },
+        "jellyfin": {
+          "median": 354148352,
+          "lowest": 346558464,
+          "highest": 358416384,
+          "times": 3
+        },
+        "plex": {
+          "median": 52989952,
+          "lowest": 52473856,
+          "highest": 57921536,
+          "times": 3
+        },
+        "pley": {
+          "median": 190894080,
+          "lowest": 165191680,
+          "highest": 191442944,
+          "times": 3
+        },
+        "silo": {
+          "median": 206196736,
+          "lowest": 206069760,
+          "highest": 211521536,
+          "times": 3
+        }
+      }
+    },
+    "startup.library": {
+      "title": "Restart with a library",
+      "unit": "s",
+      "more_is_better": false,
+      "servers": {
+        "emby": {
+          "median": 0.631868839263916,
+          "lowest": 0.6244957447052002,
+          "highest": 0.6462924480438232,
+          "times": 3
+        },
+        "jellyfin": {
+          "median": 2.7121777534484863,
+          "lowest": 2.696007013320923,
+          "highest": 2.7260570526123047,
+          "times": 3
+        },
+        "plex": {
+          "median": 0.15490221977233887,
+          "lowest": 0.1494131088256836,
+          "highest": 0.16129183769226074,
+          "times": 3
+        },
+        "pley": {
+          "median": 0.08291292190551758,
+          "lowest": 0.08281993865966797,
+          "highest": 0.08516573905944824,
+          "times": 3
+        },
+        "silo": {
+          "median": 0.9106502532958984,
+          "lowest": 0.879500150680542,
+          "highest": 1.2027077674865723,
+          "times": 3
+        }
+      }
+    },
+    "startup.plays": {
+      "title": "Restart until a movie plays",
+      "unit": "s",
+      "more_is_better": false,
+      "servers": {
+        "emby": {
+          "median": 1.0931034088134766,
+          "lowest": 1.0919723510742188,
+          "highest": 1.1201703548431396,
+          "times": 3
+        },
+        "jellyfin": {
+          "median": 3.3979482650756836,
+          "lowest": 3.3823471069335938,
+          "highest": 3.4011104106903076,
+          "times": 3
+        },
+        "plex": {
+          "median": 0.44118690490722656,
+          "lowest": 0.4383127689361572,
+          "highest": 0.44716358184814453,
+          "times": 3
+        },
+        "pley": {
+          "median": 0.1694042682647705,
+          "lowest": 0.16849589347839355,
+          "highest": 0.18682861328125,
+          "times": 3
+        },
+        "silo": {
+          "median": 1.049180269241333,
+          "lowest": 1.0436298847198486,
+          "highest": 1.4615399837493896,
+          "times": 3
+        }
+      }
+    },
+    "start.direct": {
+      "title": "Original file: first picture",
+      "unit": "ms",
+      "more_is_better": false,
+      "servers": {
+        "emby": {
+          "median": 0.010148358000151347,
+          "lowest": 0.006130265001047519,
+          "highest": 0.013476095999976678,
+          "times": 15
+        },
+        "jellyfin": {
+          "median": 0.02895376199921884,
+          "lowest": 0.020621050998670398,
+          "highest": 0.03233546900082729,
+          "times": 15
+        },
+        "plex": {
+          "median": 0.011444064999523107,
+          "lowest": 0.007176349001383642,
+          "highest": 0.014684623998618918,
+          "times": 15
+        },
+        "pley": {
+          "median": 0.009012562999487272,
+          "lowest": 0.00740705899988825,
+          "highest": 0.010026709000158007,
+          "times": 15
+        },
+        "silo": {
+          "median": 0.03786202000082994,
+          "lowest": 0.024993943001391017,
+          "highest": 0.04992998499983514,
+          "times": 15
+        }
+      }
+    },
+    "resume.direct": {
+      "title": "Original file: resume",
+      "unit": "ms",
+      "more_is_better": false,
+      "servers": {
+        "emby": {
+          "median": 0.01480416100093862,
+          "lowest": 0.00796581100075855,
+          "highest": 0.035578377999627264,
+          "times": 15
+        },
+        "jellyfin": {
+          "median": 0.03652729699933843,
+          "lowest": 0.030369049000000814,
+          "highest": 0.03984157499871799,
+          "times": 15
+        },
+        "plex": {
+          "median": 0.01422808399911446,
+          "lowest": 0.00663810300102341,
+          "highest": 0.018268371999511146,
+          "times": 15
+        },
+        "pley": {
+          "median": 0.01202311099950748,
+          "lowest": 0.008196524000595673,
+          "highest": 0.018781013999614515,
+          "times": 15
+        },
+        "silo": {
+          "median": 0.028116659999795957,
+          "lowest": 0.023056230000293,
+          "highest": 0.04718339300052321,
+          "times": 15
+        }
+      }
+    },
+    "start.remux": {
+      "title": "Sound converted: first picture",
+      "unit": "ms",
+      "more_is_better": false,
+      "servers": {
+        "emby": {
+          "median": 0.24359851600002003,
+          "lowest": 0.23488006400020822,
+          "highest": 0.2581509239971638,
+          "times": 15
+        },
+        "jellyfin": {
+          "median": 0.2611543180009903,
+          "lowest": 0.15968094100026065,
+          "highest": 0.2667131630005315,
+          "times": 15
+        },
+        "plex": {
+          "median": 0.3020277189989429,
+          "lowest": 0.28576742700170144,
+          "highest": 0.4093656839995674,
+          "times": 15
+        },
+        "pley": {
+          "median": 0.08824720399934449,
+          "lowest": 0.07128675500098325,
+          "highest": 0.0926078789998428,
+          "times": 15
+        },
+        "silo": {
+          "median": 0.06407919299999776,
+          "lowest": 0.0547384420005983,
+          "highest": 0.09301086500090605,
+          "times": 15
+        }
+      }
+    },
+    "buffer.remux": {
+      "title": "Sound converted: 10 seconds ready",
+      "unit": "ms",
+      "more_is_better": false,
+      "servers": {
+        "emby": {
+          "median": 0.300940121000167,
+          "lowest": 0.2898822430006476,
+          "highest": 0.3192334489976929,
+          "times": 15
+        },
+        "jellyfin": {
+          "median": 0.2699337519989058,
+          "lowest": 0.2629022769997391,
+          "highest": 0.27616884900089644,
+          "times": 15
+        },
+        "plex": {
+          "median": 0.30207480199896963,
+          "lowest": 0.28581138500157977,
+          "highest": 0.4094634760003828,
+          "times": 15
+        },
+        "pley": {
+          "median": 0.2044139859990537,
+          "lowest": 0.18678772499879415,
+          "highest": 0.211188883999057,
+          "times": 15
+        },
+        "silo": {
+          "median": 0.09718754400091711,
+          "lowest": 0.08769478199974401,
+          "highest": 0.14282513999933144,
+          "times": 15
+        }
+      }
+    },
+    "seek.remux": {
+      "title": "Sound converted: skip ahead",
+      "unit": "ms",
+      "more_is_better": false,
+      "servers": {
+        "emby": {
+          "median": 0.2594679690009798,
+          "lowest": 0.19891419499981566,
+          "highest": 0.3101372600012837,
+          "times": 15
+        },
+        "jellyfin": {
+          "median": 0.41572127700055717,
+          "lowest": 0.41205262999937986,
+          "highest": 0.5114322410008754,
+          "times": 15
+        },
+        "plex": {
+          "median": 0.5086539729982178,
+          "lowest": 0.32614924399968004,
+          "highest": 0.515400194999529,
+          "times": 15
+        },
+        "pley": {
+          "median": 0.07729464800104324,
+          "lowest": 0.04730662700058019,
+          "highest": 0.11511897400123416,
+          "times": 15
+        },
+        "silo": {
+          "median": 0.05318716100009624,
+          "lowest": 0.04148775000066962,
+          "highest": 0.08564877699973295,
+          "times": 15
+        }
+      }
+    },
+    "resume.remux": {
+      "title": "Sound converted: resume",
+      "unit": "ms",
+      "more_is_better": false,
+      "servers": {
+        "emby": {
+          "median": 0.2525080519999392,
+          "lowest": 0.18417182600023807,
+          "highest": 0.3449066719995244,
+          "times": 15
+        },
+        "jellyfin": {
+          "median": 0.6923452060000272,
+          "lowest": 0.678215881000142,
+          "highest": 0.7858124110007338,
+          "times": 15
+        },
+        "plex": {
+          "median": 0.2990784960002202,
+          "lowest": 0.2939893620005023,
+          "highest": 0.3041619489995355,
+          "times": 15
+        },
+        "pley": {
+          "median": 0.09646867000083148,
+          "lowest": 0.07895708700016257,
+          "highest": 0.16084202300044126,
+          "times": 15
+        },
+        "silo": {
+          "median": 0.07570218699947873,
+          "lowest": 0.06625795000036305,
+          "highest": 0.10127444399950036,
+          "times": 15
+        }
+      }
+    },
+    "start.transcode": {
+      "title": "1080p to 720p: first picture",
+      "unit": "ms",
+      "more_is_better": false,
+      "servers": {
+        "emby": {
+          "median": 0.37762630299948796,
+          "lowest": 0.3686608910002178,
+          "highest": 0.43403943800149136,
+          "times": 15
+        },
+        "jellyfin": {
+          "median": 0.6723571219990845,
+          "lowest": 0.6595375559991226,
+          "highest": 0.6782905480013142,
+          "times": 15
+        },
+        "plex": {
+          "median": 0.47292229699996824,
+          "lowest": 0.4588036559998727,
+          "highest": 0.47835441900133446,
+          "times": 15
+        },
+        "pley": {
+          "median": 0.2886600290003116,
+          "lowest": 0.2751158859991847,
+          "highest": 0.29861472099946695,
+          "times": 15
+        },
+        "silo": {
+          "median": 0.7139351919995534,
+          "lowest": 0.6874748280006315,
+          "highest": 0.911808999000641,
+          "times": 15
+        }
+      }
+    },
+    "buffer.transcode": {
+      "title": "1080p to 720p: 10 seconds ready",
+      "unit": "ms",
+      "more_is_better": false,
+      "servers": {
+        "emby": {
+          "median": 1.0869288699977915,
+          "lowest": 1.0338790120003978,
+          "highest": 1.1000153599998157,
+          "times": 15
+        },
+        "jellyfin": {
+          "median": 1.3067625939984282,
+          "lowest": 1.300482041999203,
+          "highest": 1.3230254600002809,
+          "times": 15
+        },
+        "plex": {
+          "median": 1.1836250700016535,
+          "lowest": 1.1682601789998444,
+          "highest": 1.2874349280009483,
+          "times": 15
+        },
+        "pley": {
+          "median": 0.8776678289996198,
+          "lowest": 0.8637163319999672,
+          "highest": 0.9158398299987311,
+          "times": 15
+        },
+        "silo": {
+          "median": 1.3993000059999758,
+          "lowest": 1.360283445001187,
+          "highest": 1.7100568950008892,
+          "times": 15
+        }
+      }
+    },
+    "seek.transcode": {
+      "title": "1080p to 720p: skip ahead",
+      "unit": "ms",
+      "more_is_better": false,
+      "servers": {
+        "emby": {
+          "median": 0.5130535939997571,
+          "lowest": 0.45001618599962967,
+          "highest": 0.5893964030001371,
+          "times": 15
+        },
+        "jellyfin": {
+          "median": 1.0525053550009034,
+          "lowest": 0.9433389820005686,
+          "highest": 1.140015561000837,
+          "times": 15
+        },
+        "plex": {
+          "median": 0.5078955009994388,
+          "lowest": 0.5026774979996844,
+          "highest": 0.5163674840005115,
+          "times": 15
+        },
+        "pley": {
+          "median": 0.3472672470015823,
+          "lowest": 0.3077087629990274,
+          "highest": 0.4844931200004794,
+          "times": 15
+        },
+        "silo": {
+          "median": 0.5607631620005122,
+          "lowest": 0.43316926800071087,
+          "highest": 0.7057252260001405,
+          "times": 15
+        }
+      }
+    },
+    "resume.transcode": {
+      "title": "1080p to 720p: resume",
+      "unit": "ms",
+      "more_is_better": false,
+      "servers": {
+        "emby": {
+          "median": 0.4787807909997355,
+          "lowest": 0.4213980739987164,
+          "highest": 0.5988154250007938,
+          "times": 15
+        },
+        "jellyfin": {
+          "median": 1.8560012750003807,
+          "lowest": 1.7422478980006417,
+          "highest": 1.96125462299824,
+          "times": 15
+        },
+        "plex": {
+          "median": 0.5731882669988408,
+          "lowest": 0.46922127499965427,
+          "highest": 0.6718985219995375,
+          "times": 15
+        },
+        "pley": {
+          "median": 0.3719394320014544,
+          "lowest": 0.337729634000425,
+          "highest": 0.4255630250008835,
+          "times": 15
+        },
+        "silo": {
+          "median": 0.8806616940000822,
+          "lowest": 0.7228644770002575,
+          "highest": 1.0024310290009453,
+          "times": 15
+        }
+      }
+    },
+    "start.hdr": {
+      "title": "4K HDR to 1080p: first picture",
+      "unit": "ms",
+      "more_is_better": false,
+      "servers": {
+        "emby": {
+          "median": 1.5982109559990931,
+          "lowest": 1.553795349000211,
+          "highest": 1.6516197760001887,
+          "times": 15,
+          "not_the_same_work": "HDR conversion isn't available without Emby Premiere"
+        },
+        "jellyfin": {
+          "median": 1.7798936750004941,
+          "lowest": 1.7676753769992501,
+          "highest": 1.8847558699999354,
+          "times": 15
+        },
+        "plex": {
+          "median": 0.5320398130006652,
+          "lowest": 0.4301683680005226,
+          "highest": 0.5378953269992053,
+          "times": 15,
+          "not_the_same_work": "HDR conversion isn't available without Plex Pass"
+        },
+        "pley": {
+          "median": 0.6479633310009376,
+          "lowest": 0.6277193599999009,
+          "highest": 0.6759386859994265,
+          "times": 15
+        },
+        "silo": {
+          "median": 1.1603315969987307,
+          "lowest": 1.1347789299998112,
+          "highest": 1.1786261050001485,
+          "times": 15
+        }
+      }
+    },
+    "buffer.hdr": {
+      "title": "4K HDR to 1080p: 10 seconds ready",
+      "unit": "ms",
+      "more_is_better": false,
+      "servers": {
+        "emby": {
+          "median": 5.594571139000436,
+          "lowest": 5.5468758739989426,
+          "highest": 5.689995145000466,
+          "times": 15,
+          "not_the_same_work": "HDR conversion isn't available without Emby Premiere"
+        },
+        "jellyfin": {
+          "median": 4.140567553000437,
+          "lowest": 4.11293860799924,
+          "highest": 4.244437620998724,
+          "times": 15
+        },
+        "plex": {
+          "median": 2.655444971000179,
+          "lowest": 2.5495163100003992,
+          "highest": 2.6651531139996223,
+          "times": 15,
+          "not_the_same_work": "HDR conversion isn't available without Plex Pass"
+        },
+        "pley": {
+          "median": 2.529723268999078,
+          "lowest": 2.491940230000182,
+          "highest": 2.556720349999523,
+          "times": 15
+        },
+        "silo": {
+          "median": 2.732352875000288,
+          "lowest": 2.693508270000166,
+          "highest": 2.766004246999728,
+          "times": 15
+        }
+      }
+    },
+    "seek.hdr": {
+      "title": "4K HDR to 1080p: skip ahead",
+      "unit": "ms",
+      "more_is_better": false,
+      "servers": {
+        "emby": {
+          "median": 2.2278579570001966,
+          "lowest": 2.0968293430014455,
+          "highest": 2.9852983519995178,
+          "times": 15,
+          "not_the_same_work": "HDR conversion isn't available without Emby Premiere"
+        },
+        "jellyfin": {
+          "median": 2.721963505999156,
+          "lowest": 2.517588168000657,
+          "highest": 3.06927879900104,
+          "times": 15
+        },
+        "plex": {
+          "median": 0.8060221539999475,
+          "lowest": 0.6044175280003401,
+          "highest": 0.9193308610010718,
+          "times": 15,
+          "not_the_same_work": "HDR conversion isn't available without Plex Pass"
+        },
+        "pley": {
+          "median": 0.8516802949998237,
+          "lowest": 0.8042444429993338,
+          "highest": 0.9090736859998287,
+          "times": 15
+        },
+        "silo": {
+          "median": 1.021220632999757,
+          "lowest": 0.9489910350002901,
+          "highest": 1.0432468170001812,
+          "times": 15
+        }
+      }
+    },
+    "resume.hdr": {
+      "title": "4K HDR to 1080p: resume",
+      "unit": "ms",
+      "more_is_better": false,
+      "servers": {
+        "emby": {
+          "median": 1.9237800850023632,
+          "lowest": 1.6937106530003803,
+          "highest": 2.3099874510007794,
+          "times": 15,
+          "not_the_same_work": "HDR conversion isn't available without Emby Premiere"
+        },
+        "jellyfin": {
+          "median": 4.184994926999934,
+          "lowest": 4.0584816449991195,
+          "highest": 4.401532911999311,
+          "times": 15
+        },
+        "plex": {
+          "median": 0.7364892180012248,
+          "lowest": 0.6281007929992484,
+          "highest": 0.8412908849986707,
+          "times": 15,
+          "not_the_same_work": "HDR conversion isn't available without Plex Pass"
+        },
+        "pley": {
+          "median": 0.77539378199981,
+          "lowest": 0.7353532799988898,
+          "highest": 0.9640678809992096,
+          "times": 15
+        },
+        "silo": {
+          "median": 1.2414626320005482,
+          "lowest": 1.2053400240001793,
+          "highest": 1.5177078270007769,
+          "times": 15
+        }
+      }
+    },
+    "direct.rate": {
+      "title": "Original file: total speed",
+      "unit": "bytes/s",
+      "more_is_better": true,
+      "servers": {
+        "emby": {
+          "median": 10992691970.048,
+          "lowest": 10793898737.664,
+          "highest": 11835117928.448,
+          "times": 3
+        },
+        "jellyfin": {
+          "median": 3933963550.72,
+          "lowest": 3775217532.928,
+          "highest": 4122145193.984,
+          "times": 3
+        },
+        "plex": {
+          "median": 5511332233.216,
+          "lowest": 5440876314.624,
+          "highest": 6085339512.832,
+          "times": 3
+        },
+        "pley": {
+          "median": 12536632049.664,
+          "lowest": 12446982995.968,
+          "highest": 12646849970.176,
+          "times": 3
+        },
+        "silo": {
+          "median": 12124264857.6,
+          "lowest": 11545685786.624,
+          "highest": 12327529218.048,
+          "times": 3
+        }
+      }
+    },
+    "direct.cpu": {
+      "title": "Original file: processor time per GB",
+      "unit": "cpu s",
+      "more_is_better": false,
+      "servers": {
+        "emby": {
+          "median": 0.2842655806178607,
+          "lowest": 0.25941913950718787,
+          "highest": 0.3121221062111691,
+          "times": 3
+        },
+        "jellyfin": {
+          "median": 0.8548576885787207,
+          "lowest": 0.851310808524058,
+          "highest": 0.8906853126195451,
+          "times": 3
+        },
+        "plex": {
+          "median": 3.2327181261816422,
+          "lowest": 3.158191487447149,
+          "highest": 3.4162071577456845,
+          "times": 3
+        },
+        "pley": {
+          "median": 0.2385587713791979,
+          "lowest": 0.23809237150151952,
+          "highest": 0.24154194279720906,
+          "times": 3
+        },
+        "silo": {
+          "median": 0.21146323018088473,
+          "lowest": 0.20377063937770354,
+          "highest": 0.22457994348842236,
+          "times": 3
+        }
+      }
+    },
+    "use.cores.direct": {
+      "title": "Cores used: original file",
+      "unit": "cores",
+      "more_is_better": null,
+      "servers": {
+        "emby": {
+          "median": 3.364531375000002,
+          "lowest": 2.8003199999999993,
+          "highest": 3.432519750000001,
+          "times": 3
+        },
+        "jellyfin": {
+          "median": 3.3642877500000026,
+          "lowest": 3.3625661250000007,
+          "highest": 3.5102150000000023,
+          "times": 3
+        },
+        "plex": {
+          "median": 3.054494874999998,
+          "lowest": 3.0214058749999992,
+          "highest": 3.091713750000002,
+          "times": 3
+        },
+        "pley": {
+          "median": 3.0076043749999997,
+          "lowest": 2.9914693749999994,
+          "highest": 3.0120897500000012,
+          "times": 3
+        },
+        "silo": {
+          "median": 2.562142999999999,
+          "lowest": 2.510333750000001,
+          "highest": 2.5918211250000027,
+          "times": 3
+        }
+      }
+    },
+    "use.memory.direct": {
+      "title": "Peak memory: original file",
+      "unit": "bytes",
+      "more_is_better": false,
+      "servers": {
+        "emby": {
+          "median": 199925760,
+          "lowest": 199671808,
+          "highest": 203386880,
+          "times": 3
+        },
+        "jellyfin": {
+          "median": 254676992,
+          "lowest": 252035072,
+          "highest": 259727360,
+          "times": 3
+        },
+        "plex": {
+          "median": 249696256,
+          "lowest": 246652928,
+          "highest": 273326080,
+          "times": 3
+        },
+        "pley": {
+          "median": 188653568,
+          "lowest": 185360384,
+          "highest": 192917504,
+          "times": 3
+        },
+        "silo": {
+          "median": 336969728,
+          "lowest": 330575872,
+          "highest": 337780736,
+          "times": 3
+        }
+      }
+    },
+    "speed.remux.1": {
+      "title": "Sound converted: speed, 1 stream",
+      "unit": "x",
+      "more_is_better": true,
+      "servers": {
+        "emby": {
+          "median": 60.664105476380854,
+          "lowest": 58.77523725377261,
+          "highest": 66.6982226949697,
+          "times": 3
+        },
+        "jellyfin": {
+          "median": 146.45495160395504,
+          "lowest": 138.19120921468976,
+          "highest": 161.67505897413488,
+          "times": 3
+        },
+        "plex": {
+          "median": 73.94102520493777,
+          "lowest": 65.93737421023559,
+          "highest": 74.57682608112466,
+          "times": 3
+        },
+        "pley": {
+          "median": 72.12828740375268,
+          "lowest": 68.9821569621742,
+          "highest": 72.5648595143128,
+          "times": 3
+        },
+        "silo": {
+          "median": 200.0520730599822,
+          "lowest": 162.17467889973685,
+          "highest": 201.39802684083332,
+          "times": 3
+        }
+      }
+    },
+    "cost.remux.1": {
+      "title": "Sound converted: processor time, 1 stream",
+      "unit": "cpu s",
+      "more_is_better": false,
+      "servers": {
+        "emby": {
+          "median": 1.0260936585365867,
+          "lowest": 0.9342511235955042,
+          "highest": 1.0578316455696222,
+          "times": 3
+        },
+        "jellyfin": {
+          "median": 0.6427070739755194,
+          "lowest": 0.5908570502708699,
+          "highest": 0.6871468953842689,
+          "times": 3
+        },
+        "plex": {
+          "median": 1.0158163999999998,
+          "lowest": 1.0152805573770531,
+          "highest": 1.1502375849056619,
+          "times": 3
+        },
+        "pley": {
+          "median": 1.030485851979346,
+          "lowest": 1.0218299483648887,
+          "highest": 1.0898172337853012,
+          "times": 3
+        },
+        "silo": {
+          "median": 0.4667562553352295,
+          "lowest": 0.4609490836154403,
+          "highest": 0.534389524262598,
+          "times": 3
+        }
+      }
+    },
+    "cores.remux.1": {
+      "title": "Cores used: sound converted, 1 stream",
+      "unit": "cores",
+      "more_is_better": null,
+      "servers": {
+        "emby": {
+          "median": 1.0374508988351503,
+          "lowest": 1.0362384323817206,
+          "highest": 1.03854815824331,
+          "times": 3
+        },
+        "jellyfin": {
+          "median": 1.5826276730212008,
+          "lowest": 1.5687938902434042,
+          "highest": 1.5921141407971044,
+          "times": 3
+        },
+        "plex": {
+          "median": 1.26194002585093,
+          "lowest": 1.2518417672664857,
+          "highest": 1.2640607677767046,
+          "times": 3
+        },
+        "pley": {
+          "median": 1.2387863282844533,
+          "lowest": 1.235815777510261,
+          "highest": 1.2529657246843358,
+          "times": 3
+        },
+        "silo": {
+          "median": 1.5368969958727987,
+          "lowest": 1.4444074917444996,
+          "highest": 1.5667298140021901,
+          "times": 3
+        }
+      }
+    },
+    "memory.remux.1": {
+      "title": "Peak memory: sound converted, 1 stream",
+      "unit": "bytes",
+      "more_is_better": false,
+      "servers": {
+        "emby": {
+          "median": 211247104,
+          "lowest": 207749120,
+          "highest": 211365888,
+          "times": 3
+        },
+        "jellyfin": {
+          "median": 297635840,
+          "lowest": 297086976,
+          "highest": 303284224,
+          "times": 3
+        },
+        "plex": {
+          "median": 88055808,
+          "lowest": 87543808,
+          "highest": 94601216,
+          "times": 3
+        },
+        "pley": {
+          "median": 223326208,
+          "lowest": 221872128,
+          "highest": 230567936,
+          "times": 3
+        },
+        "silo": {
+          "median": 372183040,
+          "lowest": 362106880,
+          "highest": 373047296,
+          "times": 3
+        }
+      }
+    },
+    "speed.remux.4": {
+      "title": "Sound converted: speed, 4 streams",
+      "unit": "x",
+      "more_is_better": true,
+      "servers": {
+        "emby": {
+          "median": 63.372393053175806,
+          "lowest": 62.94671173064118,
+          "highest": 64.71746396686127,
+          "times": 3
+        },
+        "jellyfin": {
+          "median": 103.02443154494452,
+          "lowest": 85.80038146418565,
+          "highest": 106.15430497523091,
+          "times": 3
+        },
+        "plex": {
+          "median": 55.672599511840005,
+          "lowest": 54.4215995461677,
+          "highest": 57.136524620200326,
+          "times": 3
+        },
+        "pley": {
+          "median": 58.92760298976622,
+          "lowest": 58.5153184207227,
+          "highest": 59.00256040804981,
+          "times": 3
+        },
+        "silo": {
+          "median": 105.86682992492531,
+          "lowest": 91.42914976201706,
+          "highest": 110.83420197361903,
+          "times": 3
+        }
+      }
+    },
+    "cost.remux.4": {
+      "title": "Sound converted: processor time, 4 streams",
+      "unit": "cpu s",
+      "more_is_better": false,
+      "servers": {
+        "emby": {
+          "median": 0.9294022093023268,
+          "lowest": 0.9198131321839084,
+          "highest": 0.9456175370919873,
+          "times": 3
+        },
+        "jellyfin": {
+          "median": 0.558592853926407,
+          "lowest": 0.5526984739682815,
+          "highest": 0.6517491126837235,
+          "times": 3
+        },
+        "plex": {
+          "median": 1.0058841361256545,
+          "lowest": 0.9996602827225132,
+          "highest": 1.0197034891304355,
+          "times": 3
+        },
+        "pley": {
+          "median": 0.9921269969968259,
+          "lowest": 0.9882818667273877,
+          "highest": 0.99610903813508,
+          "times": 3
+        },
+        "silo": {
+          "median": 0.4829527259863138,
+          "lowest": 0.46150246179565835,
+          "highest": 0.5223723438665784,
+          "times": 3
+        }
+      }
+    },
+    "cores.remux.4": {
+      "title": "Cores used: sound converted, 4 streams",
+      "unit": "cores",
+      "more_is_better": null,
+      "servers": {
+        "emby": {
+          "median": 3.997302602326342,
+          "lowest": 3.973507047263085,
+          "highest": 3.9979201705608656,
+          "times": 3
+        },
+        "jellyfin": {
+          "median": 3.9843255605696357,
+          "lowest": 3.7318511288230276,
+          "highest": 3.987219379615023,
+          "times": 3
+        },
+        "plex": {
+          "median": 3.954731041198508,
+          "lowest": 3.9493720211249346,
+          "highest": 3.969448873227426,
+          "times": 3
+        },
+        "pley": {
+          "median": 3.9971659273177482,
+          "lowest": 3.996908637677989,
+          "highest": 3.9992037443879282,
+          "times": 3
+        },
+        "silo": {
+          "median": 3.4100282009610163,
+          "lowest": 3.1933024607749783,
+          "highest": 3.419734578918566,
+          "times": 3
+        }
+      }
+    },
+    "memory.remux.4": {
+      "title": "Peak memory: sound converted, 4 streams",
+      "unit": "bytes",
+      "more_is_better": false,
+      "servers": {
+        "emby": {
+          "median": 230821888,
+          "lowest": 230551552,
+          "highest": 234786816,
+          "times": 3
+        },
+        "jellyfin": {
+          "median": 451264512,
+          "lowest": 450838528,
+          "highest": 453484544,
+          "times": 3
+        },
+        "plex": {
+          "median": 108560384,
+          "lowest": 108154880,
+          "highest": 114958336,
+          "times": 3
+        },
+        "pley": {
+          "median": 131891200,
+          "lowest": 122445824,
+          "highest": 146026496,
+          "times": 3
+        },
+        "silo": {
+          "median": 460926976,
+          "lowest": 457101312,
+          "highest": 461369344,
+          "times": 3
+        }
+      }
+    },
+    "speed.transcode.1": {
+      "title": "1080p to 720p: speed, 1 stream",
+      "unit": "x",
+      "more_is_better": true,
+      "servers": {
+        "emby": {
+          "median": 13.180852935039914,
+          "lowest": 13.123998667363187,
+          "highest": 13.193774967628674,
+          "times": 3
+        },
+        "jellyfin": {
+          "median": 12.565116029608943,
+          "lowest": 12.509211223044986,
+          "highest": 12.675532451912884,
+          "times": 3
+        },
+        "plex": {
+          "median": 12.476724469982223,
+          "lowest": 12.295382214952056,
+          "highest": 12.48799421085478,
+          "times": 3
+        },
+        "pley": {
+          "median": 7.719244835004266,
+          "lowest": 7.680597066097583,
+          "highest": 8.148400207517842,
+          "times": 3
+        },
+        "silo": {
+          "median": 7.286937886094054,
+          "lowest": 7.1283833494148885,
+          "highest": 7.297835452199436,
+          "times": 3
+        }
+      }
+    },
+    "cost.transcode.1": {
+      "title": "1080p to 720p: processor time, 1 stream",
+      "unit": "cpu s",
+      "more_is_better": false,
+      "servers": {
+        "emby": {
+          "median": 15.927711515151529,
+          "lowest": 15.869863939393952,
+          "highest": 15.969421515151502,
+          "times": 3
+        },
+        "jellyfin": {
+          "median": 18.1013238095238,
+          "lowest": 17.970746562500004,
+          "highest": 18.13988317460317,
+          "times": 3
+        },
+        "plex": {
+          "median": 15.838670793650799,
+          "lowest": 15.810259365079352,
+          "highest": 15.899226129032256,
+          "times": 3
+        },
+        "pley": {
+          "median": 29.94754118644069,
+          "lowest": 28.448182258064517,
+          "highest": 30.141272586206906,
+          "times": 3
+        },
+        "silo": {
+          "median": 31.835343818181826,
+          "lowest": 31.72107218181819,
+          "highest": 32.60685,
+          "times": 3
+        }
+      }
+    },
+    "cores.transcode.1": {
+      "title": "Cores used: 1080p to 720p, 1 stream",
+      "unit": "cores",
+      "more_is_better": null,
+      "servers": {
+        "emby": {
+          "median": 3.4863057114040803,
+          "lowest": 3.4839210783165657,
+          "highest": 3.5116158972352776,
+          "times": 3
+        },
+        "jellyfin": {
+          "median": 3.7907538992698253,
+          "lowest": 3.7819271698745145,
+          "highest": 3.7964796873011784,
+          "times": 3
+        },
+        "plex": {
+          "median": 3.287670831617519,
+          "lowest": 3.258117702973404,
+          "highest": 3.296553819645764,
+          "times": 3
+        },
+        "pley": {
+          "median": 3.858382829901138,
+          "lowest": 3.8528733770751638,
+          "highest": 3.8634529035853054,
+          "times": 3
+        },
+        "silo": {
+          "median": 3.866369549758988,
+          "lowest": 3.858252752504168,
+          "highest": 3.873902110281148,
+          "times": 3
+        }
+      }
+    },
+    "memory.transcode.1": {
+      "title": "Peak memory: 1080p to 720p, 1 stream",
+      "unit": "bytes",
+      "more_is_better": false,
+      "servers": {
+        "emby": {
+          "median": 373493760,
+          "lowest": 372826112,
+          "highest": 376819712,
+          "times": 3
+        },
+        "jellyfin": {
+          "median": 481914880,
+          "lowest": 481148928,
+          "highest": 484581376,
+          "times": 3
+        },
+        "plex": {
+          "median": 253890560,
+          "lowest": 253296640,
+          "highest": 259923968,
+          "times": 3
+        },
+        "pley": {
+          "median": 336191488,
+          "lowest": 327376896,
+          "highest": 338710528,
+          "times": 3
+        },
+        "silo": {
+          "median": 596504576,
+          "lowest": 594108416,
+          "highest": 603348992,
+          "times": 3
+        }
+      }
+    },
+    "quality.transcode": {
+      "title": "Picture quality at 720p",
+      "unit": "VMAF",
+      "more_is_better": true,
+      "servers": {
+        "emby": {
+          "median": 88.993902,
+          "lowest": 88.993902,
+          "highest": 88.993902,
+          "times": 3
+        },
+        "jellyfin": {
+          "median": 89.845333,
+          "lowest": 89.845333,
+          "highest": 89.845333,
+          "times": 3
+        },
+        "plex": {
+          "median": 88.840714,
+          "lowest": 88.840714,
+          "highest": 88.840714,
+          "times": 3
+        },
+        "pley": {
+          "median": 94.742817,
+          "lowest": 94.438914,
+          "highest": 94.778432,
+          "times": 3
+        },
+        "silo": {
+          "median": 94.958759,
+          "lowest": 94.958759,
+          "highest": 94.958759,
+          "times": 3
+        }
+      }
+    },
+    "quality.low": {
+      "title": "Picture quality, weakest moments",
+      "unit": "VMAF",
+      "more_is_better": true,
+      "servers": {
+        "emby": {
+          "median": 83.084833,
+          "lowest": 83.084833,
+          "highest": 83.084833,
+          "times": 3
+        },
+        "jellyfin": {
+          "median": 83.594337,
+          "lowest": 83.594337,
+          "highest": 83.594337,
+          "times": 3
+        },
+        "plex": {
+          "median": 83.522639,
+          "lowest": 83.522639,
+          "highest": 83.522639,
+          "times": 3
+        },
+        "pley": {
+          "median": 90.606411,
+          "lowest": 90.124202,
+          "highest": 90.606411,
+          "times": 3
+        },
+        "silo": {
+          "median": 91.07318,
+          "lowest": 91.07318,
+          "highest": 91.07318,
+          "times": 3
+        }
+      }
+    },
+    "speed.transcode.2": {
+      "title": "1080p to 720p: speed, 2 streams",
+      "unit": "x",
+      "more_is_better": true,
+      "servers": {
+        "emby": {
+          "median": 7.354403284556757,
+          "lowest": 7.315212156648259,
+          "highest": 7.374359964932429,
+          "times": 3
+        },
+        "jellyfin": {
+          "median": 6.634928349007128,
+          "lowest": 6.543311893956364,
+          "highest": 6.66486564311234,
+          "times": 3
+        },
+        "plex": {
+          "median": 7.3530566524842,
+          "lowest": 7.180093844640393,
+          "highest": 7.409582544526805,
+          "times": 3
+        },
+        "pley": {
+          "median": 3.8764222531869668,
+          "lowest": 3.811706922415862,
+          "highest": 3.8836857702510974,
+          "times": 3
+        },
+        "silo": {
+          "median": 3.8729821026646745,
+          "lowest": 3.858896429347581,
+          "highest": 3.8743312313457796,
+          "times": 3
+        }
+      }
+    },
+    "cost.transcode.2": {
+      "title": "1080p to 720p: processor time, 2 streams",
+      "unit": "cpu s",
+      "more_is_better": false,
+      "servers": {
+        "emby": {
+          "median": 16.190875342465755,
+          "lowest": 16.111032432432445,
+          "highest": 16.19752,
+          "times": 3
+        },
+        "jellyfin": {
+          "median": 18.144922985074636,
+          "lowest": 18.123814242424224,
+          "highest": 18.171011343283578,
+          "times": 3
+        },
+        "plex": {
+          "median": 15.999657027027013,
+          "lowest": 15.985485866666673,
+          "highest": 16.45027666666667,
+          "times": 3
+        },
+        "pley": {
+          "median": 30.62832203389831,
+          "lowest": 30.542325000000005,
+          "highest": 30.773440677966097,
+          "times": 3
+        },
+        "silo": {
+          "median": 31.345305789473688,
+          "lowest": 31.315457586206907,
+          "highest": 31.831920517241386,
+          "times": 3
+        }
+      }
+    },
+    "cores.transcode.2": {
+      "title": "Cores used: 1080p to 720p, 2 streams",
+      "unit": "cores",
+      "more_is_better": null,
+      "servers": {
+        "emby": {
+          "median": 3.9403379788728587,
+          "lowest": 3.9352491897871995,
+          "highest": 3.9413665245593394,
+          "times": 3
+        },
+        "jellyfin": {
+          "median": 3.973714851801815,
+          "lowest": 3.972443036526828,
+          "highest": 3.981136173392291,
+          "times": 3
+        },
+        "plex": {
+          "median": 3.928373691102715,
+          "lowest": 3.9248452457336533,
+          "highest": 3.937774544768731,
+          "times": 3
+        },
+        "pley": {
+          "median": 3.973085582964485,
+          "lowest": 3.9719385828534146,
+          "highest": 3.9852080562457637,
+          "times": 3
+        },
+        "silo": {
+          "median": 3.9840861611530185,
+          "lowest": 3.9810550590801124,
+          "highest": 3.9848117021050187,
+          "times": 3
+        }
+      }
+    },
+    "memory.transcode.2": {
+      "title": "Peak memory: 1080p to 720p, 2 streams",
+      "unit": "bytes",
+      "more_is_better": false,
+      "servers": {
+        "emby": {
+          "median": 552366080,
+          "lowest": 550850560,
+          "highest": 555798528,
+          "times": 3
+        },
+        "jellyfin": {
+          "median": 691597312,
+          "lowest": 688660480,
+          "highest": 696397824,
+          "times": 3
+        },
+        "plex": {
+          "median": 425238528,
+          "lowest": 424595456,
+          "highest": 431157248,
+          "times": 3
+        },
+        "pley": {
+          "median": 590180352,
+          "lowest": 584982528,
+          "highest": 611381248,
+          "times": 3
+        },
+        "silo": {
+          "median": 771870720,
+          "lowest": 742547456,
+          "highest": 779452416,
+          "times": 3
+        }
+      }
+    },
+    "speed.transcode.4": {
+      "title": "1080p to 720p: speed, 4 streams",
+      "unit": "x",
+      "more_is_better": true,
+      "servers": {
+        "emby": {
+          "median": 3.7076499299452492,
+          "lowest": 3.665695357121416,
+          "highest": 3.752618261098697,
+          "times": 3
+        },
+        "jellyfin": {
+          "median": 3.4376966859459146,
+          "lowest": 3.4322870590993872,
+          "highest": 3.460971559942975,
+          "times": 3
+        },
+        "plex": {
+          "median": 3.62403381603802,
+          "lowest": 3.446057157338129,
+          "highest": 3.7408758477733324,
+          "times": 3
+        },
+        "pley": {
+          "median": 2.6644329971705636,
+          "lowest": 2.6504209501488347,
+          "highest": 2.7646098549189286,
+          "times": 3
+        },
+        "silo": {
+          "median": 2.0811183494847554,
+          "lowest": 2.0779609710097855,
+          "highest": 2.0947333887540793,
+          "times": 3
+        }
+      }
+    },
+    "cost.transcode.4": {
+      "title": "1080p to 720p: processor time, 4 streams",
+      "unit": "cpu s",
+      "more_is_better": false,
+      "servers": {
+        "emby": {
+          "median": 16.153262191780822,
+          "lowest": 16.08456906666667,
+          "highest": 16.382506753246755,
+          "times": 3
+        },
+        "jellyfin": {
+          "median": 17.60199652173914,
+          "lowest": 17.285543768115947,
+          "highest": 17.81203739130436,
+          "times": 3
+        },
+        "plex": {
+          "median": 16.249476164383562,
+          "lowest": 15.847737866666664,
+          "highest": 17.30358117647059,
+          "times": 3
+        },
+        "pley": {
+          "median": 21.821496296296303,
+          "lowest": 21.742347439024407,
+          "highest": 21.937177777777787,
+          "times": 3
+        },
+        "silo": {
+          "median": 30.819948103448283,
+          "lowest": 30.651089482758632,
+          "highest": 30.91039086206896,
+          "times": 3
+        }
+      }
+    },
+    "cores.transcode.4": {
+      "title": "Cores used: 1080p to 720p, 4 streams",
+      "unit": "cores",
+      "more_is_better": null,
+      "servers": {
+        "emby": {
+          "median": 3.9928881889558006,
+          "lowest": 3.9873743531180215,
+          "highest": 3.9996233668528434,
+          "times": 3
+        },
+        "jellyfin": {
+          "median": 3.9998306462421334,
+          "lowest": 3.9998062285609945,
+          "highest": 3.9998420159932446,
+          "times": 3
+        },
+        "plex": {
+          "median": 3.983215421532657,
+          "lowest": 3.982827898305624,
+          "highest": 3.992108997254793,
+          "times": 3
+        },
+        "pley": {
+          "median": 3.999347319865322,
+          "lowest": 3.9974372898664052,
+          "highest": 3.9994533209809005,
+          "times": 3
+        },
+        "silo": {
+          "median": 3.999378484794615,
+          "lowest": 3.9989953765580224,
+          "highest": 3.999480836571721,
+          "times": 3
+        }
+      }
+    },
+    "memory.transcode.4": {
+      "title": "Peak memory: 1080p to 720p, 4 streams",
+      "unit": "bytes",
+      "more_is_better": false,
+      "servers": {
+        "emby": {
+          "median": 888188928,
+          "lowest": 883462144,
+          "highest": 890875904,
+          "times": 3
+        },
+        "jellyfin": {
+          "median": 1135005696,
+          "lowest": 1124675584,
+          "highest": 1135800320,
+          "times": 3
+        },
+        "plex": {
+          "median": 751308800,
+          "lowest": 751136768,
+          "highest": 758095872,
+          "times": 3
+        },
+        "pley": {
+          "median": 940216320,
+          "lowest": 926154752,
+          "highest": 942018560,
+          "times": 3
+        },
+        "silo": {
+          "median": 1170755584,
+          "lowest": 1143369728,
+          "highest": 1180053504,
+          "times": 3
+        }
+      }
+    },
+    "speed.hdr.1": {
+      "title": "4K HDR to 1080p: speed, 1 stream",
+      "unit": "x",
+      "more_is_better": true,
+      "servers": {
+        "emby": {
+          "median": 2.2715337085334064,
+          "lowest": 2.26655073995001,
+          "highest": 2.284109421851819,
+          "times": 3,
+          "not_the_same_work": "HDR conversion isn't available without Emby Premiere"
+        },
+        "jellyfin": {
+          "median": 3.843926794229843,
+          "lowest": 3.8409707161764453,
+          "highest": 3.851421856520818,
+          "times": 3
+        },
+        "plex": {
+          "median": 4.317699767178738,
+          "lowest": 4.16255655006989,
+          "highest": 4.332235964677765,
+          "times": 3,
+          "not_the_same_work": "HDR conversion isn't available without Plex Pass"
+        },
+        "pley": {
+          "median": 3.897589109132113,
+          "lowest": 3.8398624405981825,
+          "highest": 3.9558052401511428,
+          "times": 3
+        },
+        "silo": {
+          "median": 4.065830249995911,
+          "lowest": 4.060950813644764,
+          "highest": 4.073363162435551,
+          "times": 3
+        }
+      }
+    },
+    "cost.hdr.1": {
+      "title": "4K HDR to 1080p: processor time, 1 stream",
+      "unit": "cpu s",
+      "more_is_better": false,
+      "servers": {
+        "emby": {
+          "median": 93.3809900000001,
+          "lowest": 93.18462333333325,
+          "highest": 93.72609000000011,
+          "times": 3,
+          "not_the_same_work": "HDR conversion isn't available without Emby Premiere"
+        },
+        "jellyfin": {
+          "median": 55.348018000000025,
+          "lowest": 55.22641999999996,
+          "highest": 55.544159000000036,
+          "times": 3
+        },
+        "plex": {
+          "median": 49.188433846153835,
+          "lowest": 48.89004363636367,
+          "highest": 50.81579333333333,
+          "times": 3,
+          "not_the_same_work": "HDR conversion isn't available without Plex Pass"
+        },
+        "pley": {
+          "median": 54.84763700000002,
+          "lowest": 53.998875,
+          "highest": 55.34111068965521,
+          "times": 3
+        },
+        "silo": {
+          "median": 53.08729838709677,
+          "lowest": 53.05122580645159,
+          "highest": 53.19058064516127,
+          "times": 3
+        }
+      }
+    },
+    "cores.hdr.1": {
+      "title": "Cores used: 4K HDR to 1080p, 1 stream",
+      "unit": "cores",
+      "more_is_better": null,
+      "servers": {
+        "emby": {
+          "median": 3.540582310702025,
+          "lowest": 3.5278668836442506,
+          "highest": 3.5548733180141787,
+          "times": 3,
+          "not_the_same_work": "HDR conversion isn't available without Emby Premiere"
+        },
+        "jellyfin": {
+          "median": 3.545004017423305,
+          "lowest": 3.5431686056067813,
+          "highest": 3.558461350717714,
+          "times": 3
+        },
+        "plex": {
+          "median": 3.525393556444408,
+          "lowest": 3.5182088337680963,
+          "highest": 3.5515983692413444,
+          "times": 3,
+          "not_the_same_work": "HDR conversion isn't available without Plex Pass"
+        },
+        "pley": {
+          "median": 3.5601505447877755,
+          "lowest": 3.5417042059698933,
+          "highest": 3.562892543880527,
+          "times": 3
+        },
+        "silo": {
+          "median": 3.6000721958200854,
+          "lowest": 3.594954644720577,
+          "highest": 3.6040640940537374,
+          "times": 3
+        }
+      }
+    },
+    "memory.hdr.1": {
+      "title": "Peak memory: 4K HDR to 1080p, 1 stream",
+      "unit": "bytes",
+      "more_is_better": false,
+      "servers": {
+        "emby": {
+          "median": 870957056,
+          "lowest": 867360768,
+          "highest": 874520576,
+          "times": 3,
+          "not_the_same_work": "HDR conversion isn't available without Emby Premiere"
+        },
+        "jellyfin": {
+          "median": 964165632,
+          "lowest": 962125824,
+          "highest": 965591040,
+          "times": 3
+        },
+        "plex": {
+          "median": 718589952,
+          "lowest": 716345344,
+          "highest": 722731008,
+          "times": 3,
+          "not_the_same_work": "HDR conversion isn't available without Plex Pass"
+        },
+        "pley": {
+          "median": 857600000,
+          "lowest": 850341888,
+          "highest": 870133760,
+          "times": 3
+        },
+        "silo": {
+          "median": 816283648,
+          "lowest": 789286912,
+          "highest": 818204672,
+          "times": 3
+        }
+      }
+    },
+    "speed.hdr.2": {
+      "title": "4K HDR to 1080p: speed, 2 streams",
+      "unit": "x",
+      "more_is_better": true,
+      "servers": {
+        "emby": {
+          "median": 1.2810824996221863,
+          "lowest": 1.2621845769486695,
+          "highest": 1.2829042703763232,
+          "times": 3,
+          "not_the_same_work": "HDR conversion isn't available without Emby Premiere"
+        },
+        "jellyfin": {
+          "median": 2.1081655890921573,
+          "lowest": 2.1007377019647535,
+          "highest": 2.119264095270903,
+          "times": 3
+        },
+        "plex": {
+          "median": 2.3596507075388966,
+          "lowest": 1.9763825920744107,
+          "highest": 2.3730540015547326,
+          "times": 3,
+          "not_the_same_work": "HDR conversion isn't available without Plex Pass"
+        },
+        "pley": {
+          "median": 2.328725664660462,
+          "lowest": 2.3282077415221227,
+          "highest": 2.3505695534955238,
+          "times": 3
+        },
+        "silo": {
+          "median": 2.2475260942279327,
+          "lowest": 2.2466896335622604,
+          "highest": 2.254283212096919,
+          "times": 3
+        }
+      }
+    },
+    "cost.hdr.2": {
+      "title": "4K HDR to 1080p: processor time, 2 streams",
+      "unit": "cpu s",
+      "more_is_better": false,
+      "servers": {
+        "emby": {
+          "median": 98.45406769230766,
+          "lowest": 97.10046923076928,
+          "highest": 98.68266615384614,
+          "times": 3,
+          "not_the_same_work": "HDR conversion isn't available without Emby Premiere"
+        },
+        "jellyfin": {
+          "median": 57.79089047619046,
+          "lowest": 57.22916190476196,
+          "highest": 57.85277047619047,
+          "times": 3
+        },
+        "plex": {
+          "median": 49.943542499999964,
+          "lowest": 49.6750425,
+          "highest": 60.54117254237288,
+          "times": 3,
+          "not_the_same_work": "HDR conversion isn't available without Plex Pass"
+        },
+        "pley": {
+          "median": 50.08862916666668,
+          "lowest": 49.81538916666665,
+          "highest": 50.63721583333333,
+          "times": 3
+        },
+        "silo": {
+          "median": 53.87944941176466,
+          "lowest": 53.676637272727234,
+          "highest": 54.60185000000003,
+          "times": 3
+        }
+      }
+    },
+    "cores.hdr.2": {
+      "title": "Cores used: 4K HDR to 1080p, 2 streams",
+      "unit": "cores",
+      "more_is_better": null,
+      "servers": {
+        "emby": {
+          "median": 3.967658029196999,
+          "lowest": 3.9637685162982863,
+          "highest": 3.9690848396524916,
+          "times": 3,
+          "not_the_same_work": "HDR conversion isn't available without Emby Premiere"
+        },
+        "jellyfin": {
+          "median": 3.9705588133448253,
+          "lowest": 3.9688974130810575,
+          "highest": 3.9728795477228016,
+          "times": 3
+        },
+        "plex": {
+          "median": 3.9506241127147916,
+          "lowest": 3.9467936941724995,
+          "highest": 3.959711156516352,
+          "times": 3,
+          "not_the_same_work": "HDR conversion isn't available without Plex Pass"
+        },
+        "pley": {
+          "median": 3.9423225961573807,
+          "lowest": 3.942164964661702,
+          "highest": 3.94691379815499,
+          "times": 3
+        },
+        "silo": {
+          "median": 3.968845629563345,
+          "lowest": 3.96163837022111,
+          "highest": 3.9692763093125953,
+          "times": 3
+        }
+      }
+    },
+    "memory.hdr.2": {
+      "title": "Peak memory: 4K HDR to 1080p, 2 streams",
+      "unit": "bytes",
+      "more_is_better": false,
+      "servers": {
+        "emby": {
+          "median": 1528832000,
+          "lowest": 1524965376,
+          "highest": 1533054976,
+          "times": 3,
+          "not_the_same_work": "HDR conversion isn't available without Emby Premiere"
+        },
+        "jellyfin": {
+          "median": 1689239552,
+          "lowest": 1685983232,
+          "highest": 1694171136,
+          "times": 3
+        },
+        "plex": {
+          "median": 1375367168,
+          "lowest": 1374064640,
+          "highest": 1377128448,
+          "times": 3,
+          "not_the_same_work": "HDR conversion isn't available without Plex Pass"
+        },
+        "pley": {
+          "median": 1374085120,
+          "lowest": 1359142912,
+          "highest": 1380429824,
+          "times": 3
+        },
+        "silo": {
+          "median": 1285730304,
+          "lowest": 1265098752,
+          "highest": 1314951168,
+          "times": 3
+        }
+      }
+    },
+    "speed.hdr.4": {
+      "title": "4K HDR to 1080p: speed, 4 streams",
+      "unit": "x",
+      "more_is_better": true,
+      "servers": {
+        "emby": {
+          "median": 0.6263302310371203,
+          "lowest": 0.5958611016751137,
+          "highest": 0.6322229639859671,
+          "times": 3,
+          "not_the_same_work": "HDR conversion isn't available without Emby Premiere"
+        },
+        "jellyfin": {
+          "median": 1.0716878183252778,
+          "lowest": 1.0625249251154705,
+          "highest": 1.0754099415035598,
+          "times": 3
+        },
+        "plex": {
+          "median": 1.1672755623671538,
+          "lowest": 1.0293574670644894,
+          "highest": 1.1748585398766183,
+          "times": 3,
+          "not_the_same_work": "HDR conversion isn't available without Plex Pass"
+        },
+        "pley": {
+          "median": 1.1953974660923163,
+          "lowest": 1.1899927219330957,
+          "highest": 1.1986846157653241,
+          "times": 3
+        },
+        "silo": {
+          "median": 1.1990535235838835,
+          "lowest": 1.1962789374398661,
+          "highest": 1.2024564811260532,
+          "times": 3
+        }
+      }
+    },
+    "cost.hdr.4": {
+      "title": "4K HDR to 1080p: processor time, 4 streams",
+      "unit": "cpu s",
+      "more_is_better": false,
+      "servers": {
+        "emby": {
+          "median": 107.15893846153851,
+          "lowest": 99.91064833333346,
+          "highest": 111.74411538461527,
+          "times": 3,
+          "not_the_same_work": "HDR conversion isn't available without Emby Premiere"
+        },
+        "jellyfin": {
+          "median": 61.581733333333275,
+          "lowest": 58.46739523809522,
+          "highest": 61.93440666666663,
+          "times": 3
+        },
+        "plex": {
+          "median": 51.712863428571346,
+          "lowest": 50.683344000000034,
+          "highest": 57.211215238095235,
+          "times": 3,
+          "not_the_same_work": "HDR conversion isn't available without Plex Pass"
+        },
+        "pley": {
+          "median": 50.19870416666668,
+          "lowest": 49.77414916666665,
+          "highest": 52.688374411764734,
+          "times": 3
+        },
+        "silo": {
+          "median": 56.732720000000086,
+          "lowest": 56.56664911764708,
+          "highest": 58.43464700000004,
+          "times": 3
+        }
+      }
+    },
+    "cores.hdr.4": {
+      "title": "Cores used: 4K HDR to 1080p, 4 streams",
+      "unit": "cores",
+      "more_is_better": null,
+      "servers": {
+        "emby": {
+          "median": 3.9985890388497123,
+          "lowest": 3.9957240345350216,
+          "highest": 3.9992965263529974,
+          "times": 3,
+          "not_the_same_work": "HDR conversion isn't available without Emby Premiere"
+        },
+        "jellyfin": {
+          "median": 3.99917185016539,
+          "lowest": 3.9990389109087916,
+          "highest": 3.9999796339799625,
+          "times": 3
+        },
+        "plex": {
+          "median": 3.9938987921205245,
+          "lowest": 3.993303623073599,
+          "highest": 3.9955245935008272,
+          "times": 3,
+          "not_the_same_work": "HDR conversion isn't available without Plex Pass"
+        },
+        "pley": {
+          "median": 3.9998333367720647,
+          "lowest": 3.99972832534408,
+          "highest": 3.9999428414723117,
+          "times": 3
+        },
+        "silo": {
+          "median": 3.9997649576605534,
+          "lowest": 3.999461420038776,
+          "highest": 3.999966595358957,
+          "times": 3
+        }
+      }
+    },
+    "memory.hdr.4": {
+      "title": "Peak memory: 4K HDR to 1080p, 4 streams",
+      "unit": "bytes",
+      "more_is_better": false,
+      "servers": {
+        "emby": {
+          "median": 2848833536,
+          "lowest": 2844766208,
+          "highest": 2850963456,
+          "times": 3,
+          "not_the_same_work": "HDR conversion isn't available without Emby Premiere"
+        },
+        "jellyfin": {
+          "median": 3132059648,
+          "lowest": 3132014592,
+          "highest": 3138326528,
+          "times": 3
+        },
+        "plex": {
+          "median": 2692558848,
+          "lowest": 2692149248,
+          "highest": 2695987200,
+          "times": 3,
+          "not_the_same_work": "HDR conversion isn't available without Plex Pass"
+        },
+        "pley": {
+          "median": 2623025152,
+          "lowest": 2613821440,
+          "highest": 2638393344,
+          "times": 3
+        },
+        "silo": {
+          "median": 2282262528,
+          "lowest": 2259447808,
+          "highest": 2298892288,
+          "times": 3
+        }
+      }
+    }
+  },
+  "errors": []
+}

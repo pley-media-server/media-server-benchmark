@@ -13,12 +13,10 @@ class Emby(MediaBrowser):
     logs = "/config/logs"
     no_hdr = "HDR conversion isn't available without Emby Premiere"
     notes = (
-        "Emby is tested without Emby Premiere, which converting HDR colors takes. Without it, its 4K HDR streams are made "
-        "1080p and stay HDR, which is less work.",
-        "Converting HDR colors in software is off in Emby until someone turns it on. It is on here.",
-        "When two films begin to be transcoded in the same instant soon after Emby started, both can fail for good. Each "
-        "film is played once before several are played at once, and for the pages that are opened meanwhile they begin in turn. "
-        "That is so for all servers.",
+        "Emby needs Emby Premiere to convert HDR colors, and it's tested without. The setting for it is turned on here, but its 4K HDR streams "
+        "are only made smaller and stay HDR, which is less work.",
+        "If two transcodes start at the same instant soon after Emby does, both can fail for good. So each server plays every movie once before "
+        "it plays several at a time, and the two movies that run while pages are opened start one after the other.",
     )
 
     def ready(self):

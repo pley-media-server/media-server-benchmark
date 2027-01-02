@@ -4,13 +4,15 @@ import html
 import math
 import re
 
-from .measures import measure, shown
+from .measures import better, measure, shown
 from .servers import SERVERS
 
 COLORS = [("#1b6420", "#42b660"), ("#8430b3", "#aa45e0"), ("#ebb417", "#ffc822"), ("#137fe9", "#6eb0fe"), ("#e65803", "#cf5717"),
           ("#d6337c", "#f472b6"), ("#0b8a94", "#2dd4bf"), ("#64748b", "#94a3b8")]
 """A light and a dark one for each server, by its name: close to its own where it has one, and far enough from each other for
 people who see less color."""
+PALE = {"#ebb417"}
+"""Those that take a dark tick on them in the light theme. In the dark one, all do."""
 EDGES = {"#ebb417": "#96690a"}
 """The darker outline of one that is too pale for white paper, and its line in a chart of lines."""
 INK = {"light": ("#1f2328", "#59636e", "#d1d9e0", "#ffffff"), "dark": ("#f0f6fc", "#9198a1", "#3d444d", "#0d1117")}
@@ -79,10 +81,9 @@ def panel(results, name, theme, x, y, wide):
     names = labels(results)
     bars, left, row = wide - 32 - names - 128, x + 16 + names, 25
     height = 58 + row * len(rows)
-    better = "More is better." if what.more_is_better else "Less is better."
     out = [f"<rect class='card' x='{x + .5}' y='{y + .5}' width='{wide - 1}' height='{height - 1}' rx='10'/>",
            f"<text class='title' x='{x + 16}' y='{y + 25}'>{text(what.title)}</text>",
-           f"<text class='soft' x='{x + 16}' y='{y + 42}'>{better}</text>"]
+           f"<text class='soft' x='{x + 16}' y='{y + 42}'>{better(what)}</text>"]
     for number, (key, server) in enumerate(rows):
         at, median, spread = y + 52 + number * row, results.median(name, key), results.spread(name, key)
         out.append(f"<text x='{x + 16}' y='{at + 13}'>{label(server)}</text>")
@@ -96,7 +97,7 @@ def panel(results, name, theme, x, y, wide):
         if spread:
             low, high = left + bars * spread[0] / highest, left + bars * spread[1] / highest
             out.append(f"<path class='spread' d='M{low:.1f},{at + 8.5}H{high:.1f}M{low:.1f},{at + 5.5}v6M{high:.1f},{at + 5.5}v6'/>")
-        out.append(f"<text class='bold' x='{left + bars + 10}' y='{at + 13}'>{shown(median, what.unit)}{results.mark(name, key)}</text>")
+        out.append(f"<text class='bold' x='{left + bars + 10}' y='{at + 13}'>{shown(median, what.unit, results.most(name))}{results.mark(name, key)}</text>")
     return "".join(out), height
 
 
@@ -110,9 +111,11 @@ def panels(results, names, theme, says):
             part, height = panel(results, name, theme, column * (wide + gap), y, wide)
             body, tallest = body + part, max(tallest, height)
         y += tallest + gap
-    if any(results.odd(name, key) for name in names for key in results.servers if results.median(name, key) is not None):
-        body += f"<text class='small' x='2' y='{y + 2}'>† and hatched: not what was asked for, so it can't be compared.</text>"
-        y += 20
+    marks = "".join(results.mark(name, key) for name in names for key in results.servers if results.median(name, key) is not None)
+    for mark, says_it in (("†", "† and striped: the server didn't send what was asked for, so don't compare this result."), ("*", "* has a note under “All numbers”.")):
+        if mark in marks:
+            body += f"<text class='small' x='2' y='{y + 2}'>{says_it}</text>"
+            y += 20
     return svg(y - gap, body, theme, says)
 
 

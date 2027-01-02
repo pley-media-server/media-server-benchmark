@@ -28,7 +28,7 @@ class Server:
     no_hdr = "HDR conversion isn't available"
     """What the results say of 4K HDR that it didn't convert."""
     remarks = {}
-    """What to read with a figure, by its measure. It is right, and can be compared, but not without knowing this: that the
+    """What to read with a figure, by a pattern for its measure. It is right, and can be compared, but not without knowing this: that the
     server did the work for it at another time, for one."""
     notes = ()
     """What a reader of the results should know of how this server was set up."""

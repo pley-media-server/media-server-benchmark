@@ -174,7 +174,7 @@
       "wrk": "4.2.0",
       "VMAF": "3.0.0"
     },
-    "note": "One quick round on a quiet Mac. The benchmark's commit is from before this repository was public."
+    "note": "One quick round, for a first look. The benchmark's commit is older than the public repository."
   },
   "versions": {
     "emby": "4.10.3.0",
@@ -222,7 +222,7 @@
       }
     },
     "startup.again": {
-      "title": "Start after that",
+      "title": "Restart, no library yet",
       "unit": "s",
       "more_is_better": false,
       "servers": {
@@ -370,7 +370,7 @@
       }
     },
     "scan.quiet": {
-      "title": "Background work finished",
+      "title": "Scan and background work",
       "unit": "s",
       "more_is_better": false,
       "servers": {
@@ -407,7 +407,7 @@
       }
     },
     "scan.cpu": {
-      "title": "Processor time of the scan",
+      "title": "Processor time for a scan",
       "unit": "cpu s",
       "more_is_better": false,
       "servers": {
@@ -444,9 +444,9 @@
       }
     },
     "use.cores.scan": {
-      "title": "Cores in use: the scan",
+      "title": "Cores used: library scan",
       "unit": "cores",
-      "more_is_better": false,
+      "more_is_better": null,
       "servers": {
         "emby": {
           "median": 1.6785187129948675,
@@ -481,7 +481,7 @@
       }
     },
     "scan.memory": {
-      "title": "Peak memory: the scan",
+      "title": "Peak memory: library scan",
       "unit": "bytes",
       "more_is_better": false,
       "servers": {
@@ -518,7 +518,7 @@
       }
     },
     "scan.read": {
-      "title": "Read from disk by the scan",
+      "title": "Read from disk by a scan",
       "unit": "bytes",
       "more_is_better": false,
       "servers": {
@@ -555,7 +555,7 @@
       }
     },
     "scan.written": {
-      "title": "Written to disk by the scan",
+      "title": "Written to disk by a scan",
       "unit": "bytes",
       "more_is_better": false,
       "servers": {
@@ -629,7 +629,7 @@
       }
     },
     "disk.image": {
-      "title": "The server itself on disk",
+      "title": "Install size",
       "unit": "bytes",
       "more_is_better": false,
       "servers": {
@@ -666,7 +666,7 @@
       }
     },
     "browse.home": {
-      "title": "Home",
+      "title": "Home page",
       "unit": "ms",
       "more_is_better": false,
       "servers": {
@@ -703,7 +703,7 @@
       }
     },
     "browse.grid": {
-      "title": "100 movies by title",
+      "title": "First 100 movies",
       "unit": "ms",
       "more_is_better": false,
       "servers": {
@@ -740,7 +740,7 @@
       }
     },
     "browse.grid_deep": {
-      "title": "100 movies by title, far down",
+      "title": "100 movies, far down",
       "unit": "ms",
       "more_is_better": false,
       "servers": {
@@ -777,7 +777,7 @@
       }
     },
     "browse.detail": {
-      "title": "A movie's page",
+      "title": "Movie page",
       "unit": "ms",
       "more_is_better": false,
       "servers": {
@@ -814,7 +814,7 @@
       }
     },
     "browse.episodes": {
-      "title": "A season's episodes",
+      "title": "Season page",
       "unit": "ms",
       "more_is_better": false,
       "servers": {
@@ -925,7 +925,7 @@
       }
     },
     "posters.again": {
-      "title": "Posters after that",
+      "title": "Posters, second time",
       "unit": "ms",
       "more_is_better": false,
       "servers": {
@@ -962,7 +962,7 @@
       }
     },
     "busy.grid": {
-      "title": "100 movies by title, while it transcodes",
+      "title": "First 100 movies, while transcoding",
       "unit": "ms",
       "more_is_better": false,
       "servers": {
@@ -999,7 +999,7 @@
       }
     },
     "busy.detail": {
-      "title": "A movie's page, while it transcodes",
+      "title": "Movie page, while transcoding",
       "unit": "ms",
       "more_is_better": false,
       "servers": {
@@ -1036,7 +1036,7 @@
       }
     },
     "load.grid": {
-      "title": "Many at once: movies",
+      "title": "Movie lists per second",
       "unit": "per s",
       "more_is_better": true,
       "servers": {
@@ -1073,7 +1073,7 @@
       }
     },
     "load.cpu.grid": {
-      "title": "Processor time of 1,000 of those: movies",
+      "title": "Processor time for 1,000 movie lists",
       "unit": "cpu s",
       "more_is_better": false,
       "servers": {
@@ -1110,9 +1110,9 @@
       }
     },
     "use.cores.grid": {
-      "title": "Cores in use: many ask for movies",
+      "title": "Cores used: many movie lists",
       "unit": "cores",
-      "more_is_better": false,
+      "more_is_better": null,
       "servers": {
         "emby": {
           "median": 3.0522510706142127,
@@ -1147,7 +1147,7 @@
       }
     },
     "use.memory.grid": {
-      "title": "Peak memory: many ask for movies",
+      "title": "Peak memory: many movie lists",
       "unit": "bytes",
       "more_is_better": false,
       "servers": {
@@ -1184,7 +1184,7 @@
       }
     },
     "load.detail": {
-      "title": "Many at once: movies' pages",
+      "title": "Movie pages per second",
       "unit": "per s",
       "more_is_better": true,
       "servers": {
@@ -1221,7 +1221,7 @@
       }
     },
     "load.cpu.detail": {
-      "title": "Processor time of 1,000 of those: movies' pages",
+      "title": "Processor time for 1,000 movie pages",
       "unit": "cpu s",
       "more_is_better": false,
       "servers": {
@@ -1258,9 +1258,9 @@
       }
     },
     "use.cores.detail": {
-      "title": "Cores in use: many open a movie's page",
+      "title": "Cores used: many movie pages",
       "unit": "cores",
-      "more_is_better": false,
+      "more_is_better": null,
       "servers": {
         "emby": {
           "median": 3.5828224175717676,
@@ -1295,7 +1295,7 @@
       }
     },
     "use.memory.detail": {
-      "title": "Peak memory: many open a movie's page",
+      "title": "Peak memory: many movie pages",
       "unit": "bytes",
       "more_is_better": false,
       "servers": {
@@ -1332,7 +1332,7 @@
       }
     },
     "rescan.done": {
-      "title": "Scan with nothing changed",
+      "title": "Rescan, nothing changed",
       "unit": "s",
       "more_is_better": false,
       "servers": {
@@ -1369,7 +1369,7 @@
       }
     },
     "rescan.cpu": {
-      "title": "Processor time of that",
+      "title": "Processor time for a rescan",
       "unit": "cpu s",
       "more_is_better": false,
       "servers": {
@@ -1406,7 +1406,7 @@
       }
     },
     "add.read": {
-      "title": "New movies",
+      "title": "New movies added",
       "unit": "s",
       "more_is_better": false,
       "servers": {
@@ -1517,7 +1517,7 @@
       }
     },
     "startup.library": {
-      "title": "Start with its library",
+      "title": "Restart with a library",
       "unit": "s",
       "more_is_better": false,
       "servers": {
@@ -1554,7 +1554,7 @@
       }
     },
     "startup.plays": {
-      "title": "Until it plays",
+      "title": "Restart until a movie plays",
       "unit": "s",
       "more_is_better": false,
       "servers": {
@@ -1591,7 +1591,7 @@
       }
     },
     "start.direct": {
-      "title": "Played as it is: first picture",
+      "title": "Original file: first picture",
       "unit": "ms",
       "more_is_better": false,
       "servers": {
@@ -1628,7 +1628,7 @@
       }
     },
     "resume.direct": {
-      "title": "Played as it is: resumed in the middle",
+      "title": "Original file: resume",
       "unit": "ms",
       "more_is_better": false,
       "servers": {
@@ -1702,7 +1702,7 @@
       }
     },
     "buffer.remux": {
-      "title": "Sound converted: 10 seconds loaded",
+      "title": "Sound converted: 10 seconds ready",
       "unit": "ms",
       "more_is_better": false,
       "servers": {
@@ -1739,7 +1739,7 @@
       }
     },
     "seek.remux": {
-      "title": "Sound converted: after a jump",
+      "title": "Sound converted: skip ahead",
       "unit": "ms",
       "more_is_better": false,
       "servers": {
@@ -1776,7 +1776,7 @@
       }
     },
     "resume.remux": {
-      "title": "Sound converted: resumed in the middle",
+      "title": "Sound converted: resume",
       "unit": "ms",
       "more_is_better": false,
       "servers": {
@@ -1850,7 +1850,7 @@
       }
     },
     "buffer.transcode": {
-      "title": "1080p to 720p: 10 seconds loaded",
+      "title": "1080p to 720p: 10 seconds ready",
       "unit": "ms",
       "more_is_better": false,
       "servers": {
@@ -1887,7 +1887,7 @@
       }
     },
     "seek.transcode": {
-      "title": "1080p to 720p: after a jump",
+      "title": "1080p to 720p: skip ahead",
       "unit": "ms",
       "more_is_better": false,
       "servers": {
@@ -1924,7 +1924,7 @@
       }
     },
     "resume.transcode": {
-      "title": "1080p to 720p: resumed in the middle",
+      "title": "1080p to 720p: resume",
       "unit": "ms",
       "more_is_better": false,
       "servers": {
@@ -2000,7 +2000,7 @@
       }
     },
     "buffer.hdr": {
-      "title": "4K HDR to 1080p: 10 seconds loaded",
+      "title": "4K HDR to 1080p: 10 seconds ready",
       "unit": "ms",
       "more_is_better": false,
       "servers": {
@@ -2039,7 +2039,7 @@
       }
     },
     "seek.hdr": {
-      "title": "4K HDR to 1080p: after a jump",
+      "title": "4K HDR to 1080p: skip ahead",
       "unit": "ms",
       "more_is_better": false,
       "servers": {
@@ -2078,7 +2078,7 @@
       }
     },
     "resume.hdr": {
-      "title": "4K HDR to 1080p: resumed in the middle",
+      "title": "4K HDR to 1080p: resume",
       "unit": "ms",
       "more_is_better": false,
       "servers": {
@@ -2117,7 +2117,7 @@
       }
     },
     "direct.rate": {
-      "title": "The film as it is",
+      "title": "Original file: total speed",
       "unit": "bytes/s",
       "more_is_better": true,
       "servers": {
@@ -2154,7 +2154,7 @@
       }
     },
     "direct.cpu": {
-      "title": "Processor time of that",
+      "title": "Original file: processor time per GB",
       "unit": "cpu s",
       "more_is_better": false,
       "servers": {
@@ -2191,9 +2191,9 @@
       }
     },
     "use.cores.direct": {
-      "title": "Cores in use: sending a film as it is",
+      "title": "Cores used: original file",
       "unit": "cores",
-      "more_is_better": false,
+      "more_is_better": null,
       "servers": {
         "emby": {
           "median": 3.2880892499999987,
@@ -2228,7 +2228,7 @@
       }
     },
     "use.memory.direct": {
-      "title": "Peak memory: sending a film as it is",
+      "title": "Peak memory: original file",
       "unit": "bytes",
       "more_is_better": false,
       "servers": {
@@ -2265,7 +2265,7 @@
       }
     },
     "speed.remux.1": {
-      "title": "Sound converted, 1 stream: speed",
+      "title": "Sound converted: speed, 1 stream",
       "unit": "x",
       "more_is_better": true,
       "servers": {
@@ -2302,7 +2302,7 @@
       }
     },
     "cost.remux.1": {
-      "title": "Sound converted, 1 stream: processor time",
+      "title": "Sound converted: processor time, 1 stream",
       "unit": "cpu s",
       "more_is_better": false,
       "servers": {
@@ -2339,9 +2339,9 @@
       }
     },
     "cores.remux.1": {
-      "title": "Cores in use: sound converted, 1 stream",
+      "title": "Cores used: sound converted, 1 stream",
       "unit": "cores",
-      "more_is_better": false,
+      "more_is_better": null,
       "servers": {
         "emby": {
           "median": 1.0231000667298429,
@@ -2413,7 +2413,7 @@
       }
     },
     "speed.remux.4": {
-      "title": "Sound converted, 4 streams: speed",
+      "title": "Sound converted: speed, 4 streams",
       "unit": "x",
       "more_is_better": true,
       "servers": {
@@ -2450,7 +2450,7 @@
       }
     },
     "cost.remux.4": {
-      "title": "Sound converted, 4 streams: processor time",
+      "title": "Sound converted: processor time, 4 streams",
       "unit": "cpu s",
       "more_is_better": false,
       "servers": {
@@ -2487,9 +2487,9 @@
       }
     },
     "cores.remux.4": {
-      "title": "Cores in use: sound converted, 4 streams",
+      "title": "Cores used: sound converted, 4 streams",
       "unit": "cores",
-      "more_is_better": false,
+      "more_is_better": null,
       "servers": {
         "emby": {
           "median": 3.9857389869643547,
@@ -2561,7 +2561,7 @@
       }
     },
     "speed.transcode.1": {
-      "title": "1080p to 720p, 1 stream: speed",
+      "title": "1080p to 720p: speed, 1 stream",
       "unit": "x",
       "more_is_better": true,
       "servers": {
@@ -2598,7 +2598,7 @@
       }
     },
     "cost.transcode.1": {
-      "title": "1080p to 720p, 1 stream: processor time",
+      "title": "1080p to 720p: processor time, 1 stream",
       "unit": "cpu s",
       "more_is_better": false,
       "servers": {
@@ -2635,9 +2635,9 @@
       }
     },
     "cores.transcode.1": {
-      "title": "Cores in use: 1080p to 720p, 1 stream",
+      "title": "Cores used: 1080p to 720p, 1 stream",
       "unit": "cores",
-      "more_is_better": false,
+      "more_is_better": null,
       "servers": {
         "emby": {
           "median": 3.362375134008342,
@@ -2746,7 +2746,7 @@
       }
     },
     "quality.low": {
-      "title": "Its worst moments",
+      "title": "Picture quality, weakest moments",
       "unit": "VMAF",
       "more_is_better": true,
       "servers": {
@@ -2783,7 +2783,7 @@
       }
     },
     "speed.transcode.2": {
-      "title": "1080p to 720p, 2 streams: speed",
+      "title": "1080p to 720p: speed, 2 streams",
       "unit": "x",
       "more_is_better": true,
       "servers": {
@@ -2820,7 +2820,7 @@
       }
     },
     "cost.transcode.2": {
-      "title": "1080p to 720p, 2 streams: processor time",
+      "title": "1080p to 720p: processor time, 2 streams",
       "unit": "cpu s",
       "more_is_better": false,
       "servers": {
@@ -2857,9 +2857,9 @@
       }
     },
     "cores.transcode.2": {
-      "title": "Cores in use: 1080p to 720p, 2 streams",
+      "title": "Cores used: 1080p to 720p, 2 streams",
       "unit": "cores",
-      "more_is_better": false,
+      "more_is_better": null,
       "servers": {
         "emby": {
           "median": 3.9206850087741905,
@@ -2931,7 +2931,7 @@
       }
     },
     "speed.hdr.1": {
-      "title": "4K HDR to 1080p, 1 stream: speed",
+      "title": "4K HDR to 1080p: speed, 1 stream",
       "unit": "x",
       "more_is_better": true,
       "servers": {
@@ -2970,7 +2970,7 @@
       }
     },
     "cost.hdr.1": {
-      "title": "4K HDR to 1080p, 1 stream: processor time",
+      "title": "4K HDR to 1080p: processor time, 1 stream",
       "unit": "cpu s",
       "more_is_better": false,
       "servers": {
@@ -3009,9 +3009,9 @@
       }
     },
     "cores.hdr.1": {
-      "title": "Cores in use: 4K HDR to 1080p, 1 stream",
+      "title": "Cores used: 4K HDR to 1080p, 1 stream",
       "unit": "cores",
-      "more_is_better": false,
+      "more_is_better": null,
       "servers": {
         "emby": {
           "median": 3.885451955603418,
@@ -3087,7 +3087,7 @@
       }
     },
     "speed.hdr.2": {
-      "title": "4K HDR to 1080p, 2 streams: speed",
+      "title": "4K HDR to 1080p: speed, 2 streams",
       "unit": "x",
       "more_is_better": true,
       "servers": {
@@ -3126,7 +3126,7 @@
       }
     },
     "cost.hdr.2": {
-      "title": "4K HDR to 1080p, 2 streams: processor time",
+      "title": "4K HDR to 1080p: processor time, 2 streams",
       "unit": "cpu s",
       "more_is_better": false,
       "servers": {
@@ -3165,9 +3165,9 @@
       }
     },
     "cores.hdr.2": {
-      "title": "Cores in use: 4K HDR to 1080p, 2 streams",
+      "title": "Cores used: 4K HDR to 1080p, 2 streams",
       "unit": "cores",
-      "more_is_better": false,
+      "more_is_better": null,
       "servers": {
         "emby": {
           "median": 3.9891862834119256,

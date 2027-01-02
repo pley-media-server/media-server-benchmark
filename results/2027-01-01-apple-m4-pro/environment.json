@@ -173,5 +173,5 @@
     "wrk": "4.2.0",
     "VMAF": "3.0.0"
   },
-  "note": "One quick round on a quiet Mac. The benchmark's commit is from before this repository was public."
+  "note": "One quick round, for a first look. The benchmark's commit is older than the public repository."
 }

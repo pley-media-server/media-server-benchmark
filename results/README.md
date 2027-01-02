@@ -1,7 +1,7 @@
 # Results
 
 Each was measured by someone on a computer of their own, and added with `./bench add`.
-Its page has charts, every figure, the versions and what to watch for. They are all on
+Its page has charts, every figure, the versions and what to keep in mind. They are all on
 [the website](https://pley-media-server.github.io/media-server-benchmark/) too.
 
 Compare servers within one result. Two results are of two computers, and often of two
@@ -21,4 +21,5 @@ one you like best: three rounds, with other programs closed, are worth the most.
 
 | Date | Computer | Each server had | Library | Tests | Rounds | Versions | Benchmark |
 |---|---|---|---|---|---|---|---|
-| [2027-01-01](2027-01-01-apple-m4-pro/README.md) | Apple M4 Pro | 4 cores, 4 GB | 500 made videos | all | 1 | Emby 4.10.3.0<br>Jellyfin 12.4.0<br>Plex 1.43.6.11212-fa660d0cd<br>Pley 0.2.2<br>Silo 0.24.3 | version 0.1.0, commit 72ab642, method 1 |
+| [2027-01-01](2027-01-01-apple-m4-pro-2/README.md) | Apple M4 Pro | 4 cores, 4 GB | 2,000 generated videos | all | 3 | Emby 4.10.3.0<br>Jellyfin 12.4.0<br>Plex 1.43.6.11212-fa660d0cd<br>Pley 0.2.2<br>Silo 0.24.3 | version 0.1.0, commit 131ac12724df, method 1 |
+| [2027-01-01](2027-01-01-apple-m4-pro/README.md) | Apple M4 Pro | 4 cores, 4 GB | 500 generated videos | all | 1 | Emby 4.10.3.0<br>Jellyfin 12.4.0<br>Plex 1.43.6.11212-fa660d0cd<br>Pley 0.2.2<br>Silo 0.24.3 | version 0.1.0, commit 72ab642, method 1 |

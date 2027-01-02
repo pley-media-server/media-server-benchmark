@@ -22,10 +22,10 @@ class Kind:
 
 # The films have names that no server takes for a part of a release's, such as "Remux" or "4K".
 KINDS = {
-    "direct": Kind("Bench Alpha", "H.264 and AAC in MP4, played as it is", "direct"),
-    "remux": Kind("Bench Bravo", "H.264 and AC-3 in MKV: the video is kept, the sound converted", "remux"),
-    "transcode": Kind("Bench Alpha", "1080p H.264 to 720p at 4 Mbit/s", "transcode", 720, 4000),
-    "hdr": Kind("Bench Charlie", "4K HDR10 HEVC to 1080p SDR at 10 Mbit/s", "transcode", 1080, 10000),
+    "direct": Kind("Bench Alpha", "An MP4 with H.264 and AAC, sent as it is.", "direct"),
+    "remux": Kind("Bench Bravo", "An MKV with H.264 and AC-3. The video stays as it is, and only the sound is converted.", "remux"),
+    "transcode": Kind("Bench Alpha", "1080p H.264, converted to 720p at up to 4 Mbit/s.", "transcode", 720, 4000),
+    "hdr": Kind("Bench Charlie", "4K HDR10 in HEVC, converted to 1080p without HDR at up to 10 Mbit/s.", "transcode", 1080, 10000),
 }
 
 

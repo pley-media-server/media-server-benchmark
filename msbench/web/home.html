@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Media Server Benchmark: Emby, Jellyfin, Plex, Pley and Silo compared</title>
+{{address}}
+<meta name="description" content="Emby, Jellyfin, Plex, Pley and Silo, tested on the same computer with the same movies: library scans, browsing, playback, transcoding, memory and more.">
+<meta property="og:title" content="Media Server Benchmark">
+<meta property="og:description" content="A framework for benchmarking media servers, with the results of everyone who shared theirs.">
+{{social}}
+<link rel="icon" href="{{icon}}">
+{{first}}{{look}}
+</head>
+<body>
+{{header}}
+<main>
+  <div class="top">
+    <div class="sky" aria-hidden="true"></div>
+    <div class="wide hero">
+      <h1>How fast is <em>your media server?</em></h1>
+      <p>Emby, Jellyfin, Plex, Pley and Silo, tested on the same computer with the same movies. See how they compare, or run the tests on your own.</p>
+      <p class="do"><a class="button main" id="latest" href="#results">See the latest results {{right}}</a><a class="button other" href="#run">Run it yourself</a></p>
+    </div>
+    <div class="wide"><section class="stage card" id="shown" aria-label="The latest results"></section></div>
+  </div>
+
+  <section class="wide part" id="results">
+    <h2>All results</h2>
+    <p class="lede">Each result comes from one computer, where every server was tested under the same conditions. Compare servers within a result, not across results.</p>
+    <div class="find" id="find" hidden><input type="search" id="words" placeholder="Search by computer, server or version" aria-label="Search the results"></div>
+    <noscript><ul class="plain-list">{{links}}</ul></noscript>
+    <ul class="list" id="list"></ul>
+    <p class="nothing" id="nothing" hidden></p>
+  </section>
+
+  <section class="wide part" id="fair">
+    <h2>How it works</h2>
+    <p class="lede">The benchmark starts each server in Docker, gives it a library, and uses it the way an app would.</p>
+    <dl class="four">
+      <div><dt>Equal conditions</dt><dd>Servers run one at a time, with the same movies, processor cores and memory.</dd></div>
+      <div><dt>Clean installs</dt><dd>Every round starts from nothing, and the order changes between rounds.</dd></div>
+      <div><dt>Checked streams</dt><dd>If a server sends something other than what was asked for, its result is marked.</dd></div>
+      <div><dt>Open data</dt><dd>Each report comes with its command, versions, settings and raw measurements.</dd></div>
+    </dl>
+    <p class="after"><a class="link" href="{{repository}}/blob/{{branch}}/docs/METHODOLOGY.md">Read the full methodology</a></p>
+  </section>
+
+  <section class="wide part" id="run">
+    <h2>Run it yourself</h2>
+    <p class="lede">You need Docker and Python 3.11 or newer. A quick run of all five servers takes about half an hour, and you can test a server of your own too.</p>
+    <ol class="steps">
+      <li><h3>Download it</h3><p>The benchmark itself needs no installation.</p>
+        <div class="code"><pre>git clone {{repository}}
+cd {{folder}}</pre><button type="button">Copy</button></div></li>
+      <li><h3>Run it</h3><p>Check that everything is ready, then start. At the end you get a report like the ones here.</p>
+        <div class="code"><pre>./bench doctor
+./bench run -p quick</pre><button type="button">Copy</button></div></li>
+      <li><h3>Share it</h3><p>Add your results and open a pull request. Server logs and folder names stay on your computer.</p>
+        <div class="code"><pre>./bench add runs/&lt;date&gt;</pre><button type="button">Copy</button></div></li>
+    </ol>
+  </section>
+</main>
+{{footer}}
+<script type="application/json" id="data">{{data}}</script>
+<script>{{script}}</script>
+</body>
+</html>

@@ -30,18 +30,19 @@ class Plex(Server):
     logs = "/config/Library/Application Support/Plex Media Server/Logs"
     internet = True
     no_hdr = "HDR conversion isn't available without Plex Pass"
+    remarks = {r"scan\.(done|quiet|cpu)": "takes pictures out of every video during the scan, which is most of its time. No setting was found that turns that off"}
     notes = (
-        "Plex reaches the internet, the others don't: it downloads the codecs it reads and transcodes with. The small first "
-        "library has it do that before anything is timed.",
-        "Plex takes pictures out of every video during its scan, which is most of its scan's time: three of an episode that it "
-        "doesn't know from online, as all are here, and one of those it does. No setting was found that turns it off. So its scan "
-        "of a library that it can look up may take less time than here, before what it then downloads.",
-        "Plex works on one movie at a time in a scan, and keeps its own copies of the posters that lie beside the videos.",
-        "Plex is tested without an account, and so without Plex Pass, which converting HDR colors takes. Without it, its 4K "
-        "HDR streams are made 1080p and stay HDR, which is less work.",
-        "Plex goes on working after it sent a file, with one core and for longer the more that was. It is in its processor time "
-        "for each GB, and the next test waits for its end.",
-        "Plex's own app plays DASH where it can. Every server is asked for HLS here, which Plex makes in longer pieces.",
+        "Plex is the only server here with internet access, as it has to download the codecs that it reads and transcodes with. That happens before "
+        "anything is timed.",
+        "Plex takes pictures out of every video during its scan, which is most of the scan's time. It takes three from an episode that it can't look "
+        "up online, as here, and one from an episode that it can. No setting was found that turns this off. With online metadata, the scan itself may "
+        "take less time than here, but the downloads come on top.",
+        "Plex scans one movie at a time, and keeps its own copies of the posters that are stored beside the videos.",
+        "Plex is tested without an account, and so without Plex Pass, which it needs to convert HDR colors. Its 4K HDR streams are made smaller "
+        "but stay HDR, which is less work.",
+        "After sending a file, Plex keeps working on one core, for longer the more it sent. That's included in its processor time per GB, and the next "
+        "test waits until it's over.",
+        "Plex's own app plays DASH where it can. Here every server is asked for HLS, which Plex cuts into longer segments.",
     )
 
     def __init__(self, host):

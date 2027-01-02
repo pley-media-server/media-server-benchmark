@@ -8,7 +8,7 @@ everything else here.
 
 | | |
 |---|---|
-| `bench` | The command: `check`, `list`, `run`, `report`, `add`, `new`, `try`, `clean` |
+| `bench` | The command: `doctor`, `list`, `run`, `report`, `add`, `site`, `new`, `try`, `clean` |
 | `msbench/run.py` | A run: which server, when, with what limits |
 | `msbench/tests.py` | The tests to choose from, and what each needs |
 | `msbench/steps.py` | What is done to a server and timed, in the load generator's container |
@@ -22,7 +22,8 @@ everything else here.
 | `msbench/method.py` | How each test works and its caveats, in words, for the reports and the docs |
 | `msbench/results.py`, `page.py`, `sheet.py`, `charts.py` | The reports |
 | `msbench/share.py` | `./bench add` |
-| `msbench/site.py`, `site.html` | `./bench site`: the website of all shared results, which `.github/workflows/pages.yml` puts on GitHub Pages |
+| `msbench/site.py` | `./bench site`: the website of all shared results, which `.github/workflows/pages.yml` puts on GitHub Pages |
+| `msbench/web/` | The look, scripts, fonts and pictures of the website and the reports |
 | `runs/` | What you measure. Git ignores it |
 | `results/` | Results that people shared |
 

@@ -57,7 +57,7 @@ def main(arguments=None):
     trying.add_argument("name", help="a server, such as your own")
     trying.add_argument("-c", "--config", help=f"a file of settings ({DEFAULT_CONFIG}, where it exists)")
     clean = commands.add_parser("clean", help="removes what the benchmark made in Docker")
-    clean.add_argument("--keep-media", action="store_true", help="keeps the films and libraries for the next run")
+    clean.add_argument("--keep-media", action="store_true", help="keeps the movies and libraries for the next run")
     clean.add_argument("-y", "--yes", action="store_true", help="doesn't ask first")
     said = parser.parse_args(arguments)
     try:
@@ -139,7 +139,7 @@ def doctor(said):
         image = entry.get("image", SERVERS[entry.get("type", name)].image)
         print(f"  {name}: {image}{'' if has_image(image) else ' (to be pulled)'}")
     if needs_films(config["tests"]) and config["films"]["source"] == "blender":
-        print("Films: 1.2 GB to download, the first time")
+        print("Test movies: 1.2 GB to download, the first time")
     print("Not ready." if problems else "Ready.")
     return 1 if problems else 0
 

@@ -20,7 +20,7 @@ def playing(what, kinds, steps, needs=""):
 TESTS = {
     "startup": {
         "new": Test("the first start of a new server, and the next", r"startup\.(fresh|again)"),
-        "library": Test("a start with the library there, until a film plays", r"startup\.(library|plays)", True, True),
+        "library": Test("a start with the library there, until a movie plays", r"startup\.(library|plays)", True, True),
     },
     "library": {
         "scan": Test("the first scan", r"(scan|disk)\..*", True),
@@ -30,15 +30,15 @@ TESTS = {
     "browsing": {
         "pages": Test("home, movies, a movie, a season and search", r"browse\..*", True),
         "posters": Test("a page's posters", r"posters\..*", True),
-        "busy": Test("pages while films are transcoded", r"busy\..*", True, True),
+        "busy": Test("pages while movies are transcoded", r"busy\..*", True, True),
         "many": Test("pages for many at once", r"load\..*", True),
     },
     "playback": playing("the wait for", {
-        "direct": "a file as it is", "remux": "a film with its sound converted", "transcode": "1080p to 720p",
+        "direct": "a file as it is", "remux": "a movie with its sound converted", "transcode": "1080p to 720p",
         "hdr": "4K HDR to 1080p"}, "start|buffer|seek|resume"),
     "streaming": {
         "direct": Test("a file as it is, to several viewers", r"direct\..*", films=True),
-        "remux": Test("films with their sound converted, at once", r"(speed|cost|cores|memory)\.remux\..*", films=True),
+        "remux": Test("movies with their sound converted, at once", r"(speed|cost|cores|memory)\.remux\..*", films=True),
     },
     "transcoding": playing("speed, cost and picture of", {"transcode": "1080p to 720p", "hdr": "4K HDR to 1080p"},
                            "speed|cost|cores|memory|quality"),

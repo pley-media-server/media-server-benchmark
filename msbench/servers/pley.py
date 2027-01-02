@@ -8,15 +8,19 @@ class Pley(Server):
     image = "ghcr.io/pley-media-server/pley:latest"
     port = 7539
     setup_code = r"setup code is ([A-Z0-9-]+)"
+    remarks = {
+        r"(speed|cost)\.(transcode\.(?!1$)\d+|hdr\.\d+)": "lowers its picture quality to keep up when the processor is busy. Quality was only "
+                                                       "measured with one 1080p stream",
+    }
     notes = (
         "Pley's limit of 4 transcodes at once is raised to 32.",
-        "Pley keeps the streams that it makes in memory as long as it slows them down once they are two minutes ahead. That is "
-        "off here, so they are on its disk, as the other servers' are.",
-        "Pley begins a transcode with faster encoder settings than it goes on with once it is ahead of its viewer. Its speed, "
-        "its picture and its bitrate are all of a stream from its start.",
-        "Opening a movie's page has Pley read the start of its file and look for its keyframes, in case it is played. That work is "
-        "in what the page takes. The playback tests don't open the page first.",
-        "Pley looks for shows online, which can't be turned off. Without the internet, as here, that fails at once.",
+        "Pley normally keeps its streams in memory, for as long as it slows them down once they're two minutes ahead. That's off here, so "
+        "its streams are on the disk, like those of the other servers.",
+        "Pley changes its encoder settings while it transcodes. It starts with fast ones, goes on with slower and better ones once it's ahead of "
+        "the viewer, and goes back to faster ones when the processor is busy. Speed, quality and bitrate are all measured from the start of a stream.",
+        "When you open a movie page, Pley reads the start of the file and finds its keyframes, in case you play it. That's included in the time of "
+        "the page. The playback tests don't open the page first.",
+        "Pley looks up shows online, which can't be turned off. Without the internet, as here, that fails right away.",
     )
 
     def ready(self):

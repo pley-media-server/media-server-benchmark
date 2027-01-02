@@ -144,7 +144,7 @@ def index(results=RESULTS):
 INDEX = """# Results
 
 Each was measured by someone on a computer of their own, and added with `./bench add`.
-Its page has charts, every figure, the versions and what to watch for. They are all on
+Its page has charts, every figure, the versions and what to keep in mind. They are all on
 [the website](https://pley-media-server.github.io/media-server-benchmark/) too.
 
 Compare servers within one result. Two results are of two computers, and often of two

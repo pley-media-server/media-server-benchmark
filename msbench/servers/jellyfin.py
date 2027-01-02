@@ -15,13 +15,14 @@ class Jellyfin(MediaBrowser):
     # As its web app has it in Chrome.
     stream_container = "mp4"
     logs = "/config/log"
+    remarks = {r"scan\.(done|quiet|cpu)": "reads as many files at once as there are cores, minus 3, so one at a time with 4 cores. It also makes a blurred preview of each poster"}
     notes = (
-        "Jellyfin reads as many files at once as there are cores, less 3: one on the 4 cores that servers have by default. "
-        "With more cores it reads more at once.",
-        "Converting HDR colors in software is off in Jellyfin until someone turns it on. It is on here.",
-        "When a film is resumed or jumped in, Jellyfin can start its transcode twice: first from the beginning, as the stream's "
-        "first piece is asked for, which players need before any other, and then at the place.",
-        "Jellyfin makes a small blurred stand-in of each poster during the scan, which no setting turns off.",
+        "Jellyfin reads as many files at once as it has cores, minus 3. With the 4 cores that servers get by default, that's one at a time. With "
+        "more cores, it reads more.",
+        "Converting HDR colors on the processor is off in Jellyfin by default. It's turned on here.",
+        "When you skip or resume, Jellyfin can start its transcode twice: first from the beginning, as players need a stream's first segment before "
+        "any other, and then from the right place.",
+        "Jellyfin makes a small blurred preview of each poster during the scan. No setting turns that off.",
     )
 
     def ready(self):

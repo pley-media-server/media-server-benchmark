@@ -16,18 +16,19 @@ class Silo(Server):
     env = {"PORT": "8080", "JF_PORT": "8096", "PUID": "1000", "PGID": "1000", "ENABLE_REDIS": "true",
            "SECRET_KEY": secrets.token_urlsafe(48)}
     docker_args = ("--cap-add", "NET_ADMIN")
-    remarks = {"posters.first": "posters are made ahead, during the scan and after it, and not when they are first asked for"}
+    remarks = {
+        r"posters\.first": "posters are made ahead of time, during the scan and after it, instead of when they're first requested",
+        r"scan\.(done|quiet|cpu)": "makes its posters in every size during the scan and after it, which others do when one is first requested",
+    }
     notes = (
-        "Silo's limit on requests is turned off: it answers a load test with 429.",
-        "Silo makes its posters in the sizes it needs from the scan on, and goes on with that after the scan: it is in its "
-        "scan's processor time, and its posters are ready when they are first asked for.",
-        "Silo's container has its own PostgreSQL in it, and Redis, which its makers' setup turns on. Both are in its memory "
-        "and processor time.",
-        "With fewer than 8 cores, Silo starts a transcode once two pieces of it are made, and with 8 or more once one is.",
-        "Silo takes a picture out of movies that have no poster, when it starts and every 15 minutes. All movies here have one but "
-        "the new ones.",
-        "Silo's own app gets a film of which only the sound is converted as one file, not as HLS, which every server is asked "
-        "for here.",
+        "Silo's limit on requests is turned off, as it would refuse most of a load test.",
+        "Silo makes its posters ahead of time, in every size that it needs, during the scan and after it. That's included in its scan's "
+        "processor time, and it's why its posters are ready the first time they're requested.",
+        "Silo's container has PostgreSQL and Redis in it, as its makers' setup does. Both are included in its memory and processor time.",
+        "With fewer than 8 cores, Silo starts to play a transcode once two segments are ready. With 8 or more, it starts after one.",
+        "Silo takes a picture out of each movie that has no poster, when it starts and every 15 minutes. Here, only the movies that are added later "
+        "have none.",
+        "When only the sound has to be converted, Silo's own app gets a single file instead of HLS. Here every server is asked for HLS.",
     )
 
     def __init__(self, host):
