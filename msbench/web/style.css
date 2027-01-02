@@ -25,7 +25,7 @@ code,pre{font-family:"Geist Mono",ui-monospace,SFMono-Regular,Menlo,Consolas,mon
 
 /* The bar at the top, and the sky behind a page's title. */
 .bar-top{position:fixed;inset:0 0 auto;z-index:50}
-.bar-top:before{content:"";position:absolute;inset:0;background:color-mix(in oklab,var(--bg) 82%,transparent);border-bottom:1px solid var(--border);backdrop-filter:blur(24px) saturate(1.5);-webkit-backdrop-filter:blur(24px) saturate(1.5)}
+.bar-top:before{content:"";position:absolute;inset:0;background:color-mix(in oklab,var(--bg) 94%,transparent);border-bottom:1px solid var(--border);backdrop-filter:blur(24px) saturate(1.5);-webkit-backdrop-filter:blur(24px) saturate(1.5)}
 @supports(animation-timeline:scroll()){.bar-top:before{animation:appear linear both;animation-timeline:scroll();animation-range:0 80px}}
 @keyframes appear{from{opacity:0}}
 .bar-top .wide{position:relative;display:flex;align-items:center;gap:1.5rem;height:4rem}
