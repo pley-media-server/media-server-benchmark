@@ -32,7 +32,7 @@ code,pre{font-family:"Geist Mono",ui-monospace,SFMono-Regular,Menlo,Consolas,mon
 .brand{display:flex;align-items:center;gap:.55rem;font-weight:700;letter-spacing:-.025em;font-size:1.0625rem;text-decoration:none;white-space:nowrap}.brand svg{flex:none;width:1.9rem;height:1.9rem;border-radius:.5rem}
 .bar-top nav{display:flex;gap:.25rem;margin-right:auto}.bar-top nav a{padding:.5rem .875rem;border-radius:99px;font-size:.875rem;font-weight:500;color:var(--muted);text-decoration:none}.bar-top nav a:hover,.tool:hover{background:color-mix(in oklab,var(--fg) 6%,transparent);color:var(--fg)}
 .tools{display:flex;align-items:center;gap:.25rem;margin-left:auto}.tool{display:grid;place-items:center;width:2.5rem;height:2.5rem;border-radius:99px;color:var(--muted)}.tool svg{width:1.15rem;height:1.15rem}.tools .button{margin-left:.5rem}
-.tool.pley{display:flex;justify-content:center;gap:.45rem;font-size:.875rem;font-weight:500;text-decoration:none}.pley span{display:none}@media(min-width:961px){.tool.pley{width:auto;padding:0 .8rem}.pley span{display:inline}}
+.tool.pley{display:flex;justify-content:center;gap:.45rem;font-size:.875rem;font-weight:500;text-decoration:none}.pley span{display:none}@media(min-width:60.0625em){.tool.pley{width:auto;padding:0 .8rem}.pley span{display:inline}}
 .moon,[data-theme=midday] .sun{display:none}[data-theme=midday] .moon{display:block}
 .top{position:relative;isolation:isolate}
 .sky{position:absolute;inset:0 0 auto;height:min(68rem,120vh);z-index:-1;opacity:var(--sky);background:radial-gradient(60rem 26rem at 12% 8%,#6b2a9b,transparent 70%),radial-gradient(50rem 24rem at 82% 0,#2f5fa8,transparent 70%),radial-gradient(40rem 20rem at 55% 40%,#3b1a72,transparent 70%);background-position:top;background-size:cover;-webkit-mask-image:linear-gradient(#000 20%,transparent 92%);mask-image:linear-gradient(#000 20%,transparent 92%)}
@@ -53,10 +53,10 @@ code,pre{font-family:"Geist Mono",ui-monospace,SFMono-Regular,Menlo,Consolas,mon
 
 /* Choosing: servers, and what a section shows. */
 .dot{flex:none;width:.65rem;height:.65rem;border-radius:3px}
-.chips{display:flex;flex-wrap:wrap;gap:.375rem}
+.chips{display:flex;flex-wrap:wrap;gap:.5rem}
 .chip .dot{display:grid;place-items:center;width:1rem;height:1rem;border-radius:4px}.chip .dot:after{content:"";width:.7rem;height:.7rem;background:var(--tick);clip-path:polygon(11% 50%,24% 37%,41% 54%,76% 17%,89% 30%,41% 79%)}[aria-pressed=false] .dot:after{display:none}
 .chip{display:inline-flex;flex:none;align-items:center;gap:.5rem;height:2.25rem;padding:0 .8rem;border-radius:99px;font-size:.875rem;font-weight:500;white-space:nowrap;background:color-mix(in oklab,var(--fg) 7%,transparent);box-shadow:inset 0 0 0 1px var(--border-strong);transition:background .15s,color .15s}
-.chip:hover{background:color-mix(in oklab,var(--fg) 12%,transparent)}.chip small{display:none}
+.chip:hover{background:color-mix(in oklab,var(--fg) 12%,transparent)}.chip:focus-visible{outline-offset:1px}.chip small{display:none}
 [data-toggle][aria-pressed=false]{color:var(--subtle);background:none}[data-toggle][aria-pressed=false] .dot{background:none!important;box-shadow:inset 0 0 0 1.5px var(--subtle)!important}[data-toggle][aria-disabled=true]{cursor:default}
 .tabs{display:flex;overflow-x:auto;scrollbar-width:none;gap:.25rem;width:fit-content;max-width:100%;margin-top:1.75rem;padding:.25rem;border-radius:99px;background:var(--surface);box-shadow:inset 0 0 0 1px var(--border)}
 .tabs button{flex:none;height:2.25rem;padding:0 1rem;border-radius:99px;font-size:.875rem;font-weight:500;color:var(--muted);white-space:nowrap}.tabs button:hover{color:var(--fg)}.tabs [aria-selected=true]{background:var(--surface-3);color:var(--fg)}
@@ -67,9 +67,11 @@ html:not(.js) .panel:before{content:attr(data-name);display:block;margin-top:1.7
 footer{position:relative;margin-top:6rem;padding-block:3.5rem 2.5rem;font-size:.875rem;color:var(--muted)}
 footer:before{content:"";position:absolute;inset:0 0 auto;height:1px;background:linear-gradient(to right,transparent,color-mix(in oklab,var(--fg) 12%,transparent),transparent)}
 footer .wide{display:flex;flex-wrap:wrap;align-items:center;gap:1rem 2rem}footer .brand{color:var(--fg);margin-right:auto}footer a:not(.brand){text-decoration:none}footer a:hover{color:var(--fg)}footer p{flex-basis:100%;color:var(--subtle)}
-@media(max-width:860px){.bar-top nav{display:none}}
-@media(max-width:620px){.bar-top .button{display:none}}
-@media(max-width:520px){.brand{font-size:.95rem}.bar-top .wide{gap:.5rem}.plot{--after:5.75rem}.rated .plot{--after:9.75rem}}
+@media(max-width:53.75em){.bar-top nav{display:none}}
+@media(max-width:38.75em){.bar-top .button{display:none}}
+@media(max-width:32.5em){.brand{font-size:.95rem}.bar-top .wide{gap:.5rem}.plot{--after:5.75rem}.rated .plot{--after:9.75rem}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
-@media(max-width:400px){.bar-top .brand{gap:.45rem;font-size:.85rem}.bar-top .brand svg{width:1.6rem;height:1.6rem}.tool{width:2.25rem}}
-@media(max-width:345px){.bar-top .brand{font-size:.8rem}.tools{gap:0}.tool{width:2rem}}
+@media(max-width:25em){.bar-top .brand{gap:.45rem;font-size:.85rem}.bar-top .brand svg{width:1.6rem;height:1.6rem}.tool{width:2.25rem}}
+@media(max-width:21.5625em){.bar-top .brand{font-size:.8rem}.tools{gap:0}.tool{width:2rem}}
+/* Only the mark, where the text is so large that the name has no room. */
+@media(max-width:19em){.bar-top .brand{font-size:0;gap:0}}

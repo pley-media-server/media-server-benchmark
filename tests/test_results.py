@@ -494,6 +494,11 @@ class Site(unittest.TestCase):
         for chart in re.findall(r"<ul class='bars'>(.*?)</ul>", page, re.S):
             self.assertEqual(re.findall(r"data-server='(\w+)'", chart), ["emby", "plex"])
 
+    def test_the_layout_follows_the_size_of_the_readers_text(self):
+        # In px, whoever has larger text in their browser gets a layout that their text has no room in.
+        for name in ("style.css", "home.css", "report.css"):
+            self.assertEqual(re.findall(r"@(?:media|container)[^{]*\dpx", pages.web(name)), [], name)
+
     def test_it_is_a_site_without_results_too(self):
         self.assertEqual(self.data(self.build())["results"], [])
 
