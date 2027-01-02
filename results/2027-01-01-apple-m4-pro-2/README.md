@@ -2,7 +2,7 @@
 
 Emby, Jellyfin, Plex, Pley, Silo: one at a time, each with 4 cores and 4 GB of memory, in 3 rounds. Method 1.
 
-> Three full rounds on a Mac. Other programs were busy during a few of the tests, and the report says which.
+> Three full rounds on a Mac.
 
 ## Overview
 
@@ -366,7 +366,7 @@ Every stream was saved and checked, as a server that sends less has less to do. 
 - **A warm-up before the timing.** Each server first gets one video of each type and the test movies, and plays each of those for a moment, so work that only happens once isn't timed. Before each browsing and playback test, the benchmark waits until the server is idle, and for at least 30 seconds after a start.
 - **Nothing cached for a scan.** The library is cleared from the system's memory before a scan, so it has to come from the disk. The movies are loaded into memory before they're played, so the disk makes no difference there.
 - **The same container limits.** Every container has 1 GB of shared memory instead of Docker's usual 64 MB, and no swap.
-- **Disturbances are noticed.** The speed of the processor and the disk is checked before and after each test. If the processor is more than 15% slower than usual, or the disk several times slower, the next test waits for up to a minute. On macOS and Linux, other programs' processor use is watched during the tests too. The report names everything that was measured during a disturbance.
+- **Disturbances are noticed.** The speed of the processor and the disk is checked before and after each test. If the processor is more than 15% slower than usual, or the disk several times slower, the next test waits for up to a minute. On macOS and Linux, other programs' processor use is watched during the tests too, and a result that they may have made worse has a note.
 - **The newest versions.** Images are downloaded again before each run, so each server is in its newest version, unless the settings name another.
 - **Only compare the same tests.** Servers and tests can be run on their own, and anything a test needs is done first. Only compare runs of the same tests: without the library tests, for example, a server has less in its database and in memory while it plays movies.
 - **Medians.** Every figure is the median of all tries in all rounds. Trust a difference if it's there in every round, and larger than the range of a server's own results, which is listed with each figure.
@@ -377,10 +377,6 @@ What to know about this run:
 
 - **Emby**: HDR conversion isn't available without Emby Premiere, so its results for “4K HDR to 1080p” can't be compared.
 - **Plex**: HDR conversion isn't available without Plex Pass, so its results for “4K HDR to 1080p” can't be compared.
-- **The computer**: other programs were busy when the run began.
-- **The computer**: its processor was at least 15% slower than usual, as when other programs run or it gets hot, so these servers may be faster than shown. Plex: 1080p to 720p with 4 streams, 4K HDR to 1080p with 2 streams, 4K HDR to 1080p with 4 streams.
-- **The computer**: other programs were using more than 2 of its cores, so these servers may be faster than shown. Pley: browsing; Plex: 1080p to 720p with 2 streams, 1080p to 720p with 4 streams, 4K HDR to 1080p with 2 streams, 4K HDR to 1080p with 4 streams; Silo: playback (original file), playback (sound converted), playback (1080p to 720p).
-- **The computer**: its disk was several times slower than usual for a small write, as when other programs, or the server itself, write a lot. These servers may be faster than shown. Jellyfin: playback (sound converted), sound converted with 1 stream, sound converted with 4 streams; Plex: sound converted with 1 stream, sound converted with 4 streams, 4K HDR to 1080p with 2 streams; Pley: sound converted with 4 streams.
 
 About the servers:
 

@@ -11,7 +11,7 @@ from msbench import charts, config, measures, method, report, share, sheet, site
 from msbench import page as pages
 from msbench.page import page
 from msbench.player import KINDS
-from msbench.results import Results, called, span, step_of
+from msbench.results import Results, called, slow_disk, span, step_of
 from msbench.servers import SERVERS
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -96,33 +96,23 @@ class Reports(unittest.TestCase):
             self.assertEqual(measures.shown(value, unit), says)
 
     def test_a_busy_computer_isnt_taken_for_a_slow_server(self):
-        def said(step, pace, others=0.1, server="plex"):
-            return {"server": server, "measure": "pace", "value": pace, "detail": {"step": step, "others": others}}
+        def said(step, pace, others=0.1, server="plex", beside=0):
+            return {"server": server, "measure": "pace", "value": pace, "detail": {"step": step, "others": others, "beside": beside}}
+
+        def crowded(*lines):
+            write(folder, lines)
+            results = Results(folder)
+            return [line["detail"]["step"] for line in results.paces() if results.crowded(line)]
 
         with tempfile.TemporaryDirectory() as folder:
-            write(folder, [said("scan", 990), said("browse", 900), said("idle", 1020, server="emby")])
-            self.assertEqual(Results(folder).disturbed(), [])
-            other = said("streams", 1000)
-            other["detail"]["beside"] = 3
-            write(folder, [said("scan", 600), said("browse", 990, 2.5, "emby"), said("idle", 700), other, said("add", 1000)], load=0.8)
-            found = Results(folder).disturbed()
-            steps = [said(f"step {number}", 1000) for number in range(8)]
-            for line, wait in zip(steps, (3, 2, 4, 3, 90, 9, 3, 15)):
-                line["detail"]["disk"] = wait
-            write(folder, steps)
-            waited = Results(folder).disturbed()
-            for line in steps:
-                line["detail"]["disk"] = 25
-            write(folder, steps)
-            # One that is always slow is the computer's own.
-            self.assertEqual(Results(folder).disturbed(), [])
-        self.assertEqual(len(waited), 1)
-        self.assertTrue(waited[0].endswith(". Plex: step 4, step 7"), waited)
-        self.assertEqual(len(found), 4)
-        self.assertTrue(found[3].endswith(". Plex: streams"), found[3])
-        self.assertIn("when the run began", found[0])
-        self.assertTrue(found[1].endswith(". Plex: scan, at rest"), found[1])
-        self.assertTrue(found[2].endswith(". Emby: browsing"), found[2])
+            self.assertEqual(crowded(said("scan", 990), said("browse", 900), said("idle", 1020, server="emby")), [])
+            self.assertEqual(crowded(said("scan", 600), said("browse", 990, 2.5, "emby"), said("idle", 700), said("streams", 1000, beside=3), said("add", 1000)),
+                             ["scan", "browse", "idle", "streams"])
+
+    def test_a_disk_is_slow_beside_what_it_mostly_does(self):
+        waits = (3, 2, 4, 3, 90, 9, 3, 15)
+        self.assertEqual([wait for wait in waits if slow_disk(wait, waits)], [90, 15])
+        self.assertFalse(slow_disk(25, [25] * 8), "One that is always slow is the computer's own.")
 
     def test_steps_have_the_names_that_people_know(self):
         for step, says in (("streams hdr 2", "4K HDR to 1080p with 2 streams"), ("streams remux 1", "sound converted with 1 stream"),

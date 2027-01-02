@@ -185,7 +185,7 @@
       "wrk": "4.2.0",
       "VMAF": "3.0.0"
     },
-    "note": "Three full rounds on a Mac. Other programs were busy during a few of the tests, and the report says which."
+    "note": "Three full rounds on a Mac."
   },
   "versions": {
     "emby": "4.10.3.0",

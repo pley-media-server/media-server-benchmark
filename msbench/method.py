@@ -31,7 +31,7 @@ RULES = (
     ("The same container limits", "Every container has 1 GB of shared memory instead of Docker's usual 64 MB, and no swap."),
     ("Disturbances are noticed", "The speed of the processor and the disk is checked before and after each test. If the processor is more than 15% slower "
      "than usual, or the disk several times slower, the next test waits for up to a minute. On macOS and Linux, other programs' processor use is "
-     "watched during the tests too. The report names everything that was measured during a disturbance."),
+     "watched during the tests too, and a result that they may have made worse has a note."),
     ("The newest versions", "Images are downloaded again before each run, so each server is in its newest version, unless the settings name another."),
     ("Only compare the same tests", "Servers and tests can be run on their own, and anything a test needs is done first. Only compare runs of the same "
      "tests: without the library tests, for example, a server has less in its database and in memory while it plays movies."),

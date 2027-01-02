@@ -192,7 +192,6 @@ class Results:
                        if line.get("detail", {}).get("generator_full") and measure(line["measure"])})
         if full:
             found.append(("The load generator", f"it reached its own limit, so some servers may be faster than shown: {', '.join(full)}"))
-        found += [("The computer", said) for said in self.disturbed()]
         if not self.environment["load_generator_apart"]:
             found.append(("The load generator", "it had to share the servers' processor cores, which affects every result"))
         for key, server in self.servers.items():
@@ -226,32 +225,6 @@ class Results:
             paces = [line["value"] for line in self.paces()]
             self.fast = usual(paces) if paces else 1
         return self.fast
-
-    def disturbed(self):
-        """What else the computer did meanwhile, and during which tests."""
-        said = []
-        if self.environment.get("load", 0) > BUSY:
-            said.append("other programs were busy when the run began")
-        paces, most, many = self.paces(), self.pace(), self.many()
-        disks = [line["detail"]["disk"] for line in paces if "disk" in line["detail"]]
-        # On Linux, Docker's counters are those of the whole computer.
-        where = "" if self.environment["host"] == "Linux" else " in Docker"
-        for what, slow in (
-            ("its processor was at least 15% slower than usual, as when other programs run or it gets hot, so these servers may be "
-             "faster than shown", lambda line: line["value"] < SLOW * most),
-            (f"something else{where} was using the processor, so these servers may be faster than shown", lambda line: line["detail"]["others"] > OTHERS),
-            (f"other programs were using more than {many:.0f} of its cores, so these servers may be faster than shown",
-             lambda line: line["detail"].get("beside", 0) > many),
-            ("its disk was several times slower than usual for a small write, as when other programs, or the server itself, write a lot. "
-             "These servers may be faster than shown", lambda line: slow_disk(line["detail"].get("disk", 0), disks)),
-        ):
-            steps = {}
-            for line in paces:
-                if slow(line):
-                    steps.setdefault(self.servers[line["server"]], []).append(line["detail"]["step"])
-            if steps:
-                said.append(f"{what}. " + "; ".join(f"{server}: {', '.join(dict.fromkeys(map(called, its)))}" for server, its in steps.items()))
-        return said
 
     def versions(self):
         """[(name, version, image, digest)]"""
