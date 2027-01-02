@@ -19,6 +19,12 @@
       const most = Number(chart.dataset.full) || Math.max(...lines.filter(([line]) => !line.hidden).map(([, figures]) => figures[2])) || 1;
       for (const [line, figures] of lines) ["--low", "--at", "--high"].forEach((name, at) => line.style.setProperty(name, figures[at] / most));
     }
+    // The best figure of a row is the best of those that are shown.
+    for (const row of every("tbody tr")) {
+      const cells = [...row.querySelectorAll("[data-place]")].filter(cell => !cell.hidden), places = cells.map(cell => Number(cell.dataset.place));
+      const best = Math.min(...places), differ = Math.max(...places) > best;
+      for (const cell of cells) cell.classList.toggle("best", differ && Number(cell.dataset.place) === best);
+    }
     for (const link of home) link.href = link.dataset.to.replace("#", `${query()}#`);
     draw();
   }

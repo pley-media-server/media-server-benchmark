@@ -27,6 +27,10 @@ def web(name):
 
 with open(f"{os.path.dirname(HERE)}/docs/images/logo.svg") as drawing:
     LOGO = re.sub(r" role=\"img\" aria-label=\"[^\"]*\"", " aria-hidden='true'", drawing.read().strip())
+PLEY = "https://pley.media"
+PLEYS = ("<svg viewBox='0 0 64 64' aria-hidden='true'><defs><linearGradient id='pley' x1='12' y1='15' x2='34' y2='49' gradientUnits='userSpaceOnUse'><stop stop-color='#bae6fd'/><stop offset='1' stop-color='#38bdf8'/></linearGradient></defs>"
+         "<g transform='translate(-16 -16) scale(1.5)'><path fill='#0369a1' d='M46 21.5h3a3 3 0 0 1 3 3v15a3 3 0 0 1-3 3h-3z'/><path fill='#0284c7' d='M36 18.5h4.5a3.5 3.5 0 0 1 3.5 3.5v20a3.5 3.5 0 0 1-3.5 3.5H36z'/>"
+         "<path fill='url(#pley)' fill-rule='evenodd' d='M16 15.5h14a4 4 0 0 1 4 4v25a4 4 0 0 1-4 4H16a4 4 0 0 1-4-4v-25a4 4 0 0 1 4-4zM19 27v10a1 1 0 0 0 1.51.86l8.5-5a1 1 0 0 0 0-1.72l-8.5-5A1 1 0 0 0 19 27z'/></g></svg>")
 ICON = f"data:image/svg+xml,{urllib.parse.quote(LOGO)}"
 FONTS = (("Geist", "geist", "100 900", "normal"), ("Instrument Serif", "instrument-serif-italic", "400", "italic"), ("Geist Mono", "geist-mono", "100 900", "normal"))
 CHEVRON = "<svg viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round' aria-hidden='true'><path d='{}'/></svg>"
@@ -68,16 +72,16 @@ def header(home, repository):
     links = "".join(f"<a href='{text(home)}#{place}'>{name}</a>" for place, name in (("results", "Results"), ("fair", "How it works"))) if home else ""
     return (f"<header class='bar-top'><div class='wide'><a class='brand' href='{text(home or SITE)}'>{LOGO}Media Server Benchmark</a>"
             + (f"<nav aria-label='Main'>{links}</nav>" if home else "")
-            + f"<div class='tools'><a class='tool' href='https://github.com/{text(repository)}' aria-label='GitHub'>{GITHUB}</a>"
+            + f"<div class='tools'><a class='tool pley' href='{PLEY}' aria-label='Pley'>{PLEYS}<span>Pley</span></a><a class='tool' href='https://github.com/{text(repository)}' target='_blank' rel='noopener' aria-label='GitHub'>{GITHUB}</a>"
             f"<button class='tool theme' type='button' aria-label='Light or dark'>{THEME}</button>"
             + (f"<a class='button other small' href='{text(home)}#run'>Run it yourself</a>" if home else "") + "</div></div></header>")
 
 
 def footer(home, repository, branch):
     code = f"https://github.com/{text(repository)}"
-    return (f"<footer><div class='wide'><a class='brand' href='{text(home or SITE)}'>{LOGO}Media Server Benchmark</a><a href='{code}'>GitHub</a>"
-            f"<a href='{code}/blob/{text(branch)}/docs/METHODOLOGY.md'>Methodology</a><a href='{code}/blob/{text(branch)}/LICENSE'>License</a>"
-            f"<a href='{code}/issues'>Report a problem</a><p>A framework for benchmarking media servers. Free software under the AGPL-3.0.</p></div></footer>")
+    return (f"<footer><div class='wide'><a class='brand' href='{text(home or SITE)}'>{LOGO}Media Server Benchmark</a><a href='{code}' target='_blank' rel='noopener'>GitHub</a>"
+            f"<a href='{code}/blob/{text(branch)}/docs/METHODOLOGY.md' target='_blank' rel='noopener'>Methodology</a><a href='{code}/blob/{text(branch)}/LICENSE' target='_blank' rel='noopener'>License</a>"
+            f"<a href='{code}/issues' target='_blank' rel='noopener'>Report a problem</a><a href='{PLEY}'>Pley</a><p>A framework for benchmarking media servers. Free software under the AGPL-3.0.</p></div></footer>")
 
 
 def palette(theme):
@@ -119,7 +123,6 @@ def top(results, home, files):
         + f"<h1>{text(listed(servers.values()))}{' <em>side by side</em>' if len(servers) > 1 else ''}</h1>"
         f"<p class='lede'>Measured on {text(day(about_it['date']))}. "
         + (f"All servers ran on the same computer, one at a time, each with {each}." if len(servers) > 1 else f"It ran with {each}.") + "</p>"
-        + (f"<p class='said'>{text(about_it['note'])}</p>" if about_it.get("note") else "")
         + "<dl class='facts card'>" + "".join(f"<div><dt>{name}</dt><dd>{text(value)}</dd></div>" for name, value in facts.items() if value) + "</dl>"
         f"<div class='ran'><code>{text(results.facts()['Command'])}</code><span>Benchmark {text(results.benchmark())}</span>"
         + ("<span class='files'>" + "".join(f"<a class='link' href='{text(name)}'>{text(says)}</a>" for name, says in files) + "</span>" if files else "")
@@ -182,12 +185,13 @@ def overview(results):
     for name in names:
         what, cells = measure(name), ""
         full, most = scale(results, name)
+        best = places(results, name)
         for key in results.servers:
             median = results.median(name, key)
             if median is None:
                 cells += f"<td data-server='{text(key)}' data-name='{text(results.servers[key])}' class='none'><b>No result</b></td>"
                 continue
-            cells += (f"<td data-server='{text(key)}' data-name='{text(results.servers[key])}' data-figures='{median} {median} {median}' style='--at:{median / most:.4f}'>"
+            cells += (f"<td data-server='{text(key)}' data-name='{text(results.servers[key])}' data-figures='{median} {median} {median}' style='--at:{median / most:.4f}'{placed(best.get(key))}>"
                       f"<b>{figure(results, name, key)[0]}{marked(results, name, key)}</b><span class='mini'><i style='{paint(results, key)}'></i></span>"
                       + (f"<small>{took}</small>" if (took := rate(results, name, key)) else "") + "</td>")
         rows.append(f"<tr data-chart{full}><th scope='row'>{text(what.title)}<small>{better(what)}</small></th>{cells}</tr>")
@@ -198,14 +202,29 @@ def overview(results):
             + f"</tr></thead><tbody>{''.join(rows)}</tbody></table></div></div>{said(results, results.footnotes(names))}{key_to(results)}")
 
 
+def places(results, name):
+    """How good each server's figure is beside the others, 0 for the best, as the page shades that one. Figures that read the same share a place.
+    One that can't be compared has none, and nobody has where neither direction is better or all are the same."""
+    more = measure(name).more_is_better
+    fit = [key for key in results.servers if results.median(name, key) is not None and not results.odd(name, key)]
+    order = list(dict.fromkeys(figure(results, name, key)[0] for key in sorted(fit, key=lambda key: results.median(name, key), reverse=bool(more))))
+    return {key: order.index(figure(results, name, key)[0]) for key in fit} if more is not None and len(order) > 1 else {}
+
+
+def placed(place):
+    return "" if place is None else f" data-place='{place}'" + (" class='best'" if place == 0 else "")
+
+
 def key_to(results):
     """What the marks in the charts are."""
     figures = [(name, key) for name in results.values for key in results.servers if results.median(name, key) is not None]
     marks = [f"<li>{sign}{text(says)}</li>" for sign, says, used in (
         ("<i class='sign'></i>", "From the lowest to the highest result", any(results.spread(*one) for one in figures)),
         ("<i class='sign odd'></i>", "† Other work than the rest did, so don't compare it", any(results.odd(*one) for one in figures)),
-        ("", "* Has a note below the chart", any("*" in results.mark(*one) for one in figures))) if used]
-    return f"<div class='key'><h3>In the charts</h3><ul>{''.join(marks)}</ul></div>" if marks else ""
+        ("", "* Read its note below", any("*" in results.mark(*one) for one in figures))) if used]
+    if any(places(results, name) for name in results.headline()):
+        marks.insert(0, "<li><i class='sign best'></i>Best result in a table's row. A small difference can be chance</li>")
+    return f"<div class='key'><h3>In the charts and tables</h3><ul>{''.join(marks)}</ul></div>" if marks else ""
 
 
 def said(results, footnotes):
@@ -327,16 +346,17 @@ def numbers(results, section):
     rows = ""
     names = results.names(section)
     for name in names:
-        cells = ""
+        cells, best = "", places(results, name)
         for key in results.servers:
             value, apart = figure(results, name, key)
-            cells += (f"<td data-server='{text(key)}' data-name='{text(results.servers[key])}'><b>{value}{marked(results, name, key)}</b>"
+            cells += (f"<td data-server='{text(key)}' data-name='{text(results.servers[key])}'{placed(best.get(key))}><b>{value}{marked(results, name, key)}</b>"
                       + "".join(f"<small>{line}</small>" for line in (rate(results, name, key), apart) if line) + "</td>")
         rows += f"<tr><th scope='row'>{text(measure(name).title)}</th>{cells}</tr>"
     return (f"<details><summary>All numbers{DOWN}</summary><div class='inside'><div class='scroll'><table class='numbers'><thead><tr><th></th>"
             + "".join(f"<th scope='col' data-server='{text(key)}'>{text(name)}</th>" for key, name in results.servers.items())
             + f"</tr></thead><tbody>{rows}</tbody></table></div>"
             + ("<p class='foot'>The median, with the lowest and highest result.</p>" if any(results.spread(name, key) for name in names for key in results.servers) else "")
+            + ("<p class='foot'>The best result of a row is shaded. If it has a *, read its note too. A small difference can be chance.</p>" if any(places(results, name) for name in names) else "")
             + f"{said(results, results.footnotes(names))}</div></details>")
 
 
@@ -385,7 +405,8 @@ def about(results):
 
 def run(results):
     found = "".join(f"<li><strong>{text(who)}</strong>: {text(what)}.</li>" for who, what in results.problems())
-    return ("<div class='card pad'><table><tbody>" + "".join(f"<tr><th scope='row'>{name}</th><td>{text(value[:1].upper() + value[1:])}</td></tr>" for name, value in results.facts().items())
+    facts = results.facts() | ({"Note": results.environment["note"]} if results.environment.get("note") else {})
+    return ("<div class='card pad'><table><tbody>" + "".join(f"<tr><th scope='row'>{name}</th><td>{text(value[:1].upper() + value[1:])}</td></tr>" for name, value in facts.items())
             + "</tbody></table></div>" + (f"<h3 class='sub'>What to know about this run</h3><div class='inside prose'><ul>{found}</ul></div>" if found else ""))
 
 
@@ -394,5 +415,5 @@ def method(results, repository, branch):
         "<p class='lede'>What is the same for every server.</p><dl class='rules'>" + "".join(f"<div><dt>{text(title)}</dt><dd>{text(says)}</dd></div>" for title, says in RULES) + "</dl>"
         "<h3 class='sub'>What isn't measured</h3><div class='inside prose'><ul>" + "".join(f"<li>{text(line)}</li>" for line in NOT_COVERED) + "</ul></div>"
         f"<div class='more'><details><summary>All settings{DOWN}</summary><div class='inside'><pre>{text(json.dumps(results.environment['config'], indent=2))}</pre></div></details></div>"
-        f"<p class='foot'>This report uses method {results.environment.get('method', 1)}. <a class='link' href='https://github.com/{text(repository)}/blob/{text(branch)}/docs/METHODOLOGY.md'>"
+        f"<p class='foot'>This report uses method {results.environment.get('method', 1)}. <a class='link' href='https://github.com/{text(repository)}/blob/{text(branch)}/docs/METHODOLOGY.md' target='_blank' rel='noopener'>"
         "Read the full methodology</a></p>")

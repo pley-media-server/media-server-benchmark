@@ -8,6 +8,7 @@ import tempfile
 import unittest
 
 from msbench import charts, config, measures, method, report, share, sheet, site, tests
+from msbench import page as pages
 from msbench.page import page
 from msbench.player import KINDS
 from msbench.results import Results, called, span, step_of
@@ -284,6 +285,45 @@ class Runs(unittest.TestCase):
 
 
 class Shared(unittest.TestCase):
+    def test_pley_is_linked_at_the_top_and_at_the_foot(self):
+        for home in ("", "./"):
+            for part in (pages.header(home, "somebody/bench"), pages.footer(home, "somebody/bench", "master")):
+                self.assertEqual(part.count("href='https://pley.media'"), 1)
+
+    def test_links_to_github_open_in_a_new_tab(self):
+        with tempfile.TemporaryDirectory() as folder:
+            write(folder, everything("plex"))
+            html = page(Results(folder), "./")
+        with open(f"{ROOT}/msbench/web/home.html") as file:
+            html += file.read().replace("{{repository}}", "https://github.com/somebody/bench")
+        links = re.findall(r"<a [^>]*href=['\"]https://github\.com[^>]*>", html)
+        self.assertGreater(len(links), 5)
+        self.assertEqual([link for link in links if not re.search(r"target=['\"]_blank['\"] rel=['\"]noopener['\"]", link)], [])
+
+    def test_the_best_figure_of_a_row_is_shaded_unless_it_cant_be_compared(self):
+        names = ("one", "two", "three", "four")
+        servers = {name: {"name": name.title(), "type": "plex", "image": "x", "digest": "y", "notes": []} for name in names}
+        figures = {
+            "start.hdr": (1.0, 2.0, 2.0004, 3.0), "speed.transcode.1": (4.0, 9.0, 2.0, 1.0),  # One is a server that didn't send what was asked for.
+            "start.direct": (2.0, 2.0, 2.0, 2.0), "use.cores.scan": (1.0, 2.0, 3.0, 4.0)}
+        with tempfile.TemporaryDirectory() as folder:
+            write(folder, [
+                *({"server": server, "measure": name, "value": value} for name, values in figures.items() for server, value in zip(names, values)),
+                {"server": "one", "measure": "served.hdr", "value": None, "detail": {**FINE, "problems": ["it stayed HDR"]}}], servers=servers)
+            results = Results(folder)
+            self.assertEqual(pages.places(results, "start.hdr"), {"two": 0, "three": 0, "four": 1})
+            self.assertEqual(pages.places(results, "speed.transcode.1"), {"two": 0, "one": 1, "three": 2, "four": 3})
+            self.assertEqual((pages.places(results, "start.direct"), pages.places(results, "use.cores.scan")), ({}, {}))
+            row = re.search(r"<tr><th scope='row'>4K HDR to 1080p: first picture</th>.*?</tr>", page(results)).group()
+            self.assertEqual(re.findall(r"data-server='(\w+)'[^>]*class='best'", row), ["two", "three"])
+
+    def test_a_note_is_told_with_the_run_and_not_at_the_top(self):
+        with tempfile.TemporaryDirectory() as folder:
+            write(folder, everything("plex"), note="A small computer")
+            html = page(Results(folder))
+        self.assertEqual(html.count("A small computer"), 1)
+        self.assertGreater(html.index("A small computer"), html.index("id='run'"))
+
     def add(self, lines=None, note="", **changes):
         with tempfile.TemporaryDirectory() as root:
             os.makedirs(f"{root}/run/logs")

@@ -67,8 +67,11 @@ When someone asks you to benchmark a media server of theirs, this is the way:
 ## What keeps it fair
 
 - **No server is the favorite.** Nothing in the code, the docs or the reports says which
-  is the best or the fastest, and no example, color or order singles one out. Servers are
-  listed by their names.
+  server is the best or the fastest, and no example, color or order singles one out.
+  Servers are listed by their names. A table shades the best result of each row, by the
+  same rule for every server and in a color that is no server's. A result with a † is
+  never shaded, as it can't be compared, and a shaded one with a * has that in plain
+  sight, with its note below.
 - **The same work for all.** If a test asks one server for something that another isn't
   asked for, fix the test or say so in that server's `notes`. A figure for less work is
   marked, not shown as if it were better.
